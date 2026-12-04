@@ -18,7 +18,7 @@ Hold Caps Lock to move through text with the letter keys. Use I, J, K and L to m
 
 Open Arrow Keys once after installing it. Windows will then start it automatically whenever you sign in. You can turn this off in Settings → Apps → Startup.
 
-Try the shortcuts in the built-in guide, then hide it to keep navigating in your editor. Double-click the tray icon to bring the guide back, or choose Exit Arrow Keys to restore normal Caps Lock behavior for the rest of the session.
+Arrow Keys has no window. It lives in the system tray: click its icon to see all keyboard shortcuts, open the website or the privacy policy, or choose Exit Arrow Keys to restore normal Caps Lock behavior for the rest of the session. The menu follows the Windows light or dark mode.
 
 The Windows edition works offline and includes the AutoHotkey runtime.
 
@@ -26,7 +26,7 @@ Arrow Keys is open source. Review the code at https://github.com/nauroman/arrowk
 
 ## Certification notes
 
-Run Arrow Keys from Start. In the guide's text box, hold Caps Lock and tap J, L, H or O. Release Caps Lock and type normally. Hide the guide and repeat in Notepad. The tray menu can reopen the guide or exit the app.
+Run Arrow Keys from Start. It has no window: on first launch Windows shows an "Arrow Keys is running" notification, and the Arrow Keys icon appears in the system tray (it may be under the ^ overflow arrow). Open Notepad and type a few lines. Hold Caps Lock and tap J, L, H or O to move the cursor. Release Caps Lock and type normally. Click the tray icon to see all shortcuts, or choose Exit Arrow Keys to quit.
 
 Arrow Keys requires runFullTrust to register a desktop keyboard hook and send the eight navigation commands to the focused desktop app. It runs at the signed-in user's normal privilege level. It does not save keystrokes, collect account data or use the network.
 

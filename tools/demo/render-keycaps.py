@@ -1,5 +1,5 @@
 # Renders the website's Caps Lock + I J K L keycaps (the keypad of the live demo in docs/index.html) as still
-# PNG images, so the README, the Windows guide and the Mac App Store screenshot show exactly the keys on the
+# PNG images, so the README and the Mac App Store screenshot show exactly the keys on the
 # website. Then it rebuilds the Mac App Store screenshot from packaging/mac-app-store/screenshot.html.
 # Needs Google Chrome (set CHROME to use another Chromium browser).
 # Usage: python3 tools/demo/render-keycaps.py
@@ -13,7 +13,6 @@ PAD_W, PAD_H = 252, 101  # the keypad in CSS pixels: 96 + 3 × 46 + 3 × 6 wide,
 # (file, scale, background or None for transparent, margin around the keys in CSS pixels)
 KEYCAPS = [
     ("docs/images/keycaps.png", 3, None, 8),              # README (on GitHub's light and dark themes), App Store screenshot
-    ("packaging/store/keycaps.png", 2.5, "#faf9f6", 4),   # the Windows Store guide window, on its BackColor
 ]
 SCREENSHOT = ("packaging/mac-app-store/screenshot.html", "packaging/mac-app-store/ArrowKeys-Mac-App-Store.png", 1440, 900)
 
