@@ -225,6 +225,12 @@
   footer.band a:hover { color: var(--on-carbon); }
   footer nav { display: flex; flex-wrap: wrap; gap: var(--s-24); }
 
+  /* The WiseRelay credit, as on our other sites: "wiserelay." in white, "ca" in red (the footer is always carbon). */
+  .wiserelay-credit { text-decoration: none; white-space: nowrap; }
+  .wiserelay-credit:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .wiserelay-credit-name { color: #fff; }
+  .wiserelay-credit-tld { color: #f00; }
+
   /* The hero's promise under the lead, and our other apps as the hero's last row,
      so a visitor sees them on the first screen. On one column they come before the live keyboard. */
   .hero .wrap { row-gap: var(--s-32); padding-top: var(--s-64); padding-bottom: var(--s-48); }
@@ -449,7 +455,7 @@
 
 <footer class="band">
   <div class="wrap">
-    <span>ArrowKeys. Free and open source, <a href="https://github.com/nauroman/arrowkeys/blob/main/LICENSE">MIT license</a>. Made with <a href="https://wiserelay.ca">wiserelay.ca</a>.</span>
+    <span>ArrowKeys. Free and open source, <a href="https://github.com/nauroman/arrowkeys/blob/main/LICENSE">MIT license</a>. <a class="wiserelay-credit" href="https://wiserelay.ca/" target="_blank" rel="noopener noreferrer" aria-label="Build by wiserelay.ca (opens in a new tab)">Build by <span class="wiserelay-credit-name">wiserelay.</span><span class="wiserelay-credit-tld">ca</span></a></span>
     <nav aria-label="Footer">
       <a href="https://github.com/nauroman/arrowkeys">Source</a>
       <a href="https://github.com/nauroman/arrowkeys/releases">Releases</a>
