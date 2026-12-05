@@ -12,9 +12,9 @@ Both editions save setup and login preferences on your Mac so they remember your
 
 ## Windows
 
-ArrowKeys processes keyboard input on your PC to turn its shortcuts into cursor movements. The app does not record what you type, collect personal information, send telemetry, display ads or use the network. Text entered in the shortcut guide is held in memory and disappears when the app exits.
+ArrowKeys processes keyboard input on your PC to turn its shortcuts into cursor movements. The app does not record what you type, collect personal information, send telemetry, display ads or use the network.
 
-The Microsoft Store edition saves a local flag after it first shows the shortcut guide. Windows enables startup at sign-in when you first open the app. You can turn it off in Settings → Apps → Startup. Uninstalling removes the startup task and the app's local package data.
+The Microsoft Store edition saves a local flag after its first-launch notification, so it appears only once. Windows enables startup at sign-in when you first open the app. You can turn it off in Settings → Apps → Startup. Uninstalling removes the startup task and the app's local package data.
 
 You can ask questions through the project's [support page](https://github.com/nauroman/arrowkeys/issues).
 

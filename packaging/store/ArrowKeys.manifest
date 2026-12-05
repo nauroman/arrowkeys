@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- AutoHotkey 2.0's own manifest, with per-monitor DPI awareness (PerMonitorV2) in place of
+     system awareness. Ahk2Exe replaces the runtime's manifest with this one. Without it,
+     Windows stretches the tray menu as a bitmap on any display whose scale differs from the
+     one at sign-in, and the text looks blurry. -->
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0" xmlns:v3="urn:schemas-microsoft-com:asm.v3">
+  <assemblyIdentity version="2.0.0.0" name="ArrowKeys" type="win32" />
+  <dependency>
+    <dependentAssembly>
+      <assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0" processorArchitecture="*" publicKeyToken="6595b64144ccf1df" language="*" />
+    </dependentAssembly>
+  </dependency>
+  <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
+    <application>
+      <supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}" />
+    </application>
+  </compatibility>
+  <v3:application>
+    <v3:windowsSettings xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings" xmlns:ws2="http://schemas.microsoft.com/SMI/2016/WindowsSettings">
+      <dpiAware>true/pm</dpiAware>
+      <ws2:dpiAwareness>PerMonitorV2, PerMonitor</ws2:dpiAwareness>
+      <ws2:longPathAware>true</ws2:longPathAware>
+    </v3:windowsSettings>
+  </v3:application>
+  <v3:trustInfo>
+    <v3:security>
+      <v3:requestedPrivileges>
+        <v3:requestedExecutionLevel level="asInvoker" uiAccess="false" />
+      </v3:requestedPrivileges>
+    </v3:security>
+  </v3:trustInfo>
+</assembly>

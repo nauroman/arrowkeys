@@ -20,8 +20,7 @@ Wherever ArrowKeys shows its keys, it uses the Caps Lock + I J K L keycaps of th
 original picture is `docs/images/keycaps-original.png`. `render-keycaps.py` renders the same keys from
 `docs/index.html` at any size, with any background, so they always match it:
 
-- `docs/images/keycaps.png`: transparent, for the README and the Mac App Store screenshot;
-- `packaging/store/keycaps.png`: on the background of the Windows Store guide window.
+- `docs/images/keycaps.png`: transparent, for the README and the Mac App Store screenshot.
 
 It then rebuilds `packaging/mac-app-store/ArrowKeys-Mac-App-Store.png` from `screenshot.html` in the same
 folder. Run it after changing the demo keys or the screenshot:

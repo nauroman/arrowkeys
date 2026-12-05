@@ -2,19 +2,64 @@
 KeyHistory 0
 ;@Ahk2Exe-SetName Arrow Keys
 ;@Ahk2Exe-SetDescription Arrow Keys keyboard navigation
+; Per-monitor DPI awareness, so the menu stays sharp at every display scale.
+;@Ahk2Exe-AddResource ArrowKeys.manifest
 ListLines false
 
 if A_Args.Length && A_Args[1] = "--stop"
     ExitApp
 
+; Menus follow the Windows light or dark app mode, as in HotkeyAI. uxtheme exposes this only by
+; ordinal; on Windows versions without it the menu stays light.
+uxtheme := DllCall("LoadLibrary", "str", "uxtheme.dll", "ptr")
+setPreferredAppMode := uxtheme ? DllCall("GetProcAddress", "ptr", uxtheme, "ptr", 135, "ptr") : 0
+refreshColorPolicy := uxtheme ? DllCall("GetProcAddress", "ptr", uxtheme, "ptr", 104, "ptr") : 0
+flushMenuThemes := uxtheme ? DllCall("GetProcAddress", "ptr", uxtheme, "ptr", 136, "ptr") : 0
+if setPreferredAppMode && flushMenuThemes {
+    DllCall(setPreferredAppMode, "int", 1) ; AllowDark
+    DllCall(flushMenuThemes)
+    OnMessage(0x1A, ThemeChanged) ; WM_SETTINGCHANGE
+}
+
+ThemeChanged(wParam, lParam, *) {
+    if lParam && StrGet(lParam) = "ImmersiveColorSet" {
+        if refreshColorPolicy
+            DllCall(refreshColorPolicy)
+        DllCall(flushMenuThemes)
+    }
+}
+
 A_IconTip := "Arrow Keys"
+shortcuts := Menu()
+for item in ["Up`tCaps Lock+I", "Left`tCaps Lock+J", "Down`tCaps Lock+K", "Right`tCaps Lock+L",
+        "Line start`tCaps Lock+U", "Line end`tCaps Lock+O", "Previous word`tCaps Lock+H", "Next word`tCaps Lock+;"] {
+    shortcuts.Add(item, (*) => 0)
+    shortcuts.Disable(item)
+}
+shortcuts.Add()
+shortcuts.Add("Alt works in place of Caps Lock", (*) => 0)
+shortcuts.Disable("Alt works in place of Caps Lock")
+
 A_TrayMenu.Delete()
-A_TrayMenu.Add("Shortcut guide", ShowGuide)
-A_TrayMenu.Default := "Shortcut guide"
-A_TrayMenu.Add("About Arrow Keys", (*) => Run("https://nauroman.github.io/arrowkeys/"))
+A_TrayMenu.Add("Keyboard Shortcuts", shortcuts)
+A_TrayMenu.Add()
+A_TrayMenu.Add("Startup Settings…", (*) => Run("ms-settings:startupapps"))
+A_TrayMenu.Add("Privacy Policy…", (*) => Run("https://github.com/nauroman/arrowkeys/blob/main/PRIVACY.md"))
+A_TrayMenu.Add("About Arrow Keys…", (*) => Run("https://nauroman.github.io/arrowkeys/"))
+A_TrayMenu.Add()
 A_TrayMenu.Add("Exit Arrow Keys", (*) => ExitApp())
 
-; Windows supplies the same per-package LocalState on upgrades.
+; There is no window: a left click opens the same menu as a right click.
+OnMessage(0x404, TrayClicked) ; AHK_NOTIFYICON
+TrayClicked(wParam, lParam, *) {
+    if lParam = 0x202 { ; WM_LBUTTONUP
+        A_TrayMenu.Show()
+        return 1
+    }
+}
+
+; Windows supplies the same per-package LocalState on upgrades. The flag keeps its old name,
+; so people who already saw the shortcut guide are not greeted again.
 familyLength := 0
 statePath := ""
 if DllCall("GetCurrentPackageFamilyName", "uint*", &familyLength, "ptr", 0) = 122 {
@@ -23,46 +68,14 @@ if DllCall("GetCurrentPackageFamilyName", "uint*", &familyLength, "ptr", 0) = 12
         statePath := EnvGet("LOCALAPPDATA") "\Packages\" StrGet(family, "UTF-16") "\LocalState"
 }
 if !statePath || !FileExist(statePath "\guide-seen") {
-    ShowGuide()
+    ; 4 + 32: the app's own icon, large.
+    TrayTip "Hold Caps Lock and press I, J, K or L to move the cursor. "
+        . "U and O go to the line start and end, H and ; move by word. "
+        . "All shortcuts are in the Arrow Keys menu in the system tray.", "Arrow Keys is running", 4 + 32
     if statePath {
         DirCreate statePath
         FileAppend "", statePath "\guide-seen"
     }
-}
-
-ShowGuide(*) {
-    static window := 0
-    if !window {
-        window := Gui(, "Arrow Keys")
-        window.BackColor := "FAF9F6"
-        window.MarginX := 24
-        window.MarginY := 10
-        window.SetFont("s21 Bold c202020", "Segoe UI")
-        window.AddText("w560", "Hold Caps Lock to move")
-        window.SetFont("s11 Norm c303030")
-        window.AddText("w560", "Release Caps Lock to type normally. Alt also works with these keys.")
-        window.AddPicture("w300 h-1", A_ScriptDir "\keycaps.png")
-        window.SetFont("s11 Bold")
-        window.AddText("w560", "Move the cursor")
-        window.SetFont("s11 Norm")
-        window.AddText("w560", "I   Up                 J   Left                 K   Down                 L   Right")
-        window.AddText("w560", "U   Line start       O   Line end       H   Previous word       Semicolon   Next word")
-        window.SetFont("s11 Bold")
-        window.AddText("w560", "Try it here")
-        window.SetFont("s11 Norm")
-        sample := window.AddEdit("w560 r2", "Hold Caps Lock and tap H to move back one word.")
-        window.AddText("w560", "To stop remapping, choose Exit Arrow Keys from the system tray.")
-        window.AddLink("w560", 'Website: <a href="https://nauroman.github.io/arrowkeys/">nauroman.github.io/arrowkeys</a>')
-        window.AddLink("w560", 'On GitHub you can <a href="https://github.com/nauroman/arrowkeys">review the source</a> or <a href="https://github.com/nauroman/arrowkeys/releases">download installers and SHA-256 checksums</a>.')
-        window.AddButton("xm w130 Default", "Hide guide").OnEvent("Click", (*) => window.Hide())
-        window.OnEvent("Close", (*) => window.Hide())
-        window.OnEvent("Escape", (*) => window.Hide())
-        window.Show()
-        sample.Focus()
-        SendMessage(0xB1, -1, -1, sample.Hwnd)
-        return
-    }
-    window.Show()
 }
 
 ; The Store and standalone versions share all keyboard mappings.
