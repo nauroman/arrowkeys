@@ -3,6 +3,8 @@ set -euo pipefail
 repo=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "$1"
 out=$(cd "$1" && pwd)
+# macos/Info.plist is the one place that holds the version.
+version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$repo/macos/Info.plist")
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 app="$stage/payload/ArrowKeys.app"
@@ -31,8 +33,9 @@ pkgbuild --analyze --root "$stage/payload" "$stage/component.plist"
 plutil -replace 0.BundleIsRelocatable -bool NO "$stage/component.plist"
 pkgbuild --root "$stage/payload" --component-plist "$stage/component.plist" --scripts "$stage/scripts" \
   --install-location /Applications \
-  --identifier com.nauroman.arrowkeys.native --version 1.2.1 "$stage/ArrowKeysApp.pkg"
+  --identifier com.nauroman.arrowkeys.native --version "$version" "$stage/ArrowKeysApp.pkg"
 cp -R "$repo/packaging/mac-resources" "$stage/resources"
 sips -j "$repo/packaging/installer-background.js" "$repo/assets/ArrowKeys.png" --out "$stage/resources/ArrowKeys.png" >/dev/null
-productbuild --distribution "$repo/packaging/macos-distribution.xml" --resources "$stage/resources" \
+sed "s/@VERSION@/$version/" "$repo/packaging/macos-distribution.xml" > "$stage/distribution.xml"
+productbuild --distribution "$stage/distribution.xml" --resources "$stage/resources" \
   --package-path "$stage" ${installer_signing[@]+"${installer_signing[@]}"} "$out/ArrowKeys-macOS.pkg"
