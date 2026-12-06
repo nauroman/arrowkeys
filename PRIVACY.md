@@ -6,7 +6,7 @@ ArrowKeys works offline. It does not record what you type, collect personal data
 
 The Mac App Store edition registers eight shortcuts with macOS. When you allow cursor control, the app sends the corresponding navigation keys to the foreground app. It keeps each keyboard’s previous modifier assignments in the app’s local preferences until it restores them. This lets it recover an assignment the next time it starts after an interrupted session.
 
-The edition distributed directly on GitHub uses Accessibility permission to recognize the shortcuts locally. It keeps the previous Caps Lock assignment in memory until it restores it.
+The edition distributed directly on GitHub uses Accessibility permission to recognize the shortcuts locally. Like the Mac App Store edition, it keeps each keyboard’s previous modifier assignments in its local preferences until it restores them, so it can recover them after an interrupted session.
 
 Both editions save setup and login preferences on your Mac so they remember your choices.
 
