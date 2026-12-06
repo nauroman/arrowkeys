@@ -70,7 +70,7 @@ if DllCall("GetCurrentPackageFamilyName", "uint*", &familyLength, "ptr", 0) = 12
 if !statePath || !FileExist(statePath "\guide-seen") {
     ; 4 + 32: the app's own icon, large.
     TrayTip "Hold Caps Lock and press I, J, K or L to move the cursor. "
-        . "U and O go to the line start and end, H and ; move by word. "
+        . "U and O go to the line start and end, H and `; move by word. "
         . "All shortcuts are in the Arrow Keys menu in the system tray.", "Arrow Keys is running", 4 + 32
     if statePath {
         DirCreate statePath
