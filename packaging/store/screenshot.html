@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- The Microsoft Store screenshot, 1920 × 1080. menu-dark.png and menu-light.png are the tray menu as CI
+     captures it on Windows (the store-menu artifact of the build workflow). The keys are the website's demo
+     keypad (docs/images/keycaps.png). To render it,
+     see packaging/store/README.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #17161c; }
+  body { position: relative; font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; color: #f6f8f7; }
+  .brand { position: absolute; left: 110px; top: 84px; font-size: 40px; font-weight: 600; color: #f07a33; }
+  h1 { position: absolute; left: 104px; top: 170px; margin: 0; font-size: 100px; line-height: 1.1; font-weight: 700; }
+  .lead { position: absolute; left: 110px; top: 430px; margin: 0; font-size: 38px; color: #c4c2cc; }
+  .keys { position: absolute; left: 92px; top: 510px; width: 800px; }
+  .more { position: absolute; left: 110px; top: 900px; margin: 0; font-size: 30px; line-height: 1.45; color: #9c9aa4; }
+  .more b { color: #f6f8f7; font-weight: 600; }
+  .menus { position: absolute; left: 1210px; top: 250px; width: 520px; }
+  .menus img { display: block; width: 388px; image-rendering: -webkit-optimize-contrast; border-radius: 10px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.10), 0 24px 60px rgba(0,0,0,.55); }
+  .menus img + img { margin-top: 44px; }
+  .caption { margin: 34px 0 0; font-size: 28px; color: #9c9aa4; }
+</style>
+</head>
+<body>
+  <div class="brand">Arrow Keys</div>
+  <h1>Move the cursor<br>with Caps Lock.</h1>
+  <p class="lead">Hold Caps Lock or Alt, then press a key.</p>
+  <img class="keys" src="../../docs/images/keycaps.png" alt="">
+  <p class="more"><b>U</b> and <b>O</b> jump to line ends, <b>H</b> and <b>;</b> move by words.</p>
+  <div class="menus">
+    <img src="menu-dark.png" alt="">
+    <img src="menu-light.png" alt="">
+    <p class="caption">Every shortcut in the tray menu, in Windows dark or light mode.</p>
+  </div>
+</body>
+</html>
