@@ -224,6 +224,31 @@
   footer.band a { color: var(--on-carbon-muted); }
   footer.band a:hover { color: var(--on-carbon); }
   footer nav { display: flex; flex-wrap: wrap; gap: var(--s-24); }
+
+  /* The WiseRelay credit, as on our other sites: "wiserelay." in white, "ca" in red (the footer is always carbon). */
+  .wiserelay-credit { text-decoration: none; white-space: nowrap; }
+  .wiserelay-credit:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .wiserelay-credit-name { color: #fff; }
+  .wiserelay-credit-tld { color: #f00; }
+
+  /* The hero's promise under the lead, and our other apps as the hero's last row,
+     so a visitor sees them on the first screen. On one column they come before the live keyboard. */
+  .hero .wrap { row-gap: var(--s-32); padding-top: var(--s-64); padding-bottom: var(--s-48); }
+  .hero .no-going-back { max-width: 30em; padding-left: 14px; border-left: 2px solid var(--orange); font-size: 18px; line-height: 1.45; color: var(--on-carbon); }
+  .more-apps { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-12) var(--s-24);
+    padding-top: var(--s-24); border-top: 1px solid var(--carbon-line); }
+  .more-apps h2 { font-size: 14px; line-height: 1.3; font-weight: 400; letter-spacing: 0; color: var(--on-carbon-muted); }
+  .more-apps ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-12); }
+  .more-apps a { display: flex; align-items: center; gap: var(--s-12); height: 100%; padding: 8px 12px 8px 8px; background: #17161c;
+    border: 1px solid var(--carbon-line); color: var(--on-carbon); text-decoration: none; transition: border-color .3s var(--ease); }
+  .more-apps a:hover { border-color: var(--orange); }
+  .more-apps img { width: 44px; height: 44px; flex: none; }
+  .more-apps b { display: block; font-size: 15px; font-weight: 500; line-height: 1.3; }
+  .more-apps small { display: block; font-size: 13px; line-height: 1.35; color: var(--on-carbon-muted); }
+  @media (max-width: 1100px) { .more-apps { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 960px) { .more-apps { order: 1; } .hero .device { order: 2; } }
+  @media (max-width: 760px) { .more-apps ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 420px) { .more-apps ul { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -247,6 +272,7 @@
       <div class="hero-copy">
         <h1>Move the cursor without leaving the letters</h1>
         <p class="lead">Hold <strong>Caps Lock</strong> and press <strong>J K L I</strong>. They work as arrow keys in every app, so your hands stay where you type.</p>
+        <p class="no-going-back">It’s so handy that once you start using it, there’s no going back to reaching for the arrow keys.</p>
         <div class="choices" id="hero-install">
           <div class="choice" data-os="windows">
             <span>Windows</span>
@@ -283,6 +309,16 @@
           </div>
         </div>
       </div>
+
+      <aside class="more-apps" aria-labelledby="more-apps-title">
+        <h2 id="more-apps-title">More from us</h2>
+        <ul>
+          <li><a href="https://nauroman.github.io/HotkeyAI/"><img src="images/apps/hotkeyai.png" width="44" height="44" alt=""><span><b>HotkeyAI</b><small>Fix any draft with one shortcut</small></span></a></li>
+          <li><a href="https://nauroman.github.io/ambitype-site/"><img src="images/apps/ambitype.png" width="44" height="44" alt=""><span><b>Ambitype</b><small>Fixes words typed in the wrong layout</small></span></a></li>
+          <li><a href="https://saymetronome.com"><img src="images/apps/saymetronome.svg" width="44" height="44" alt=""><span><b>Say Metronome</b><small>A metronome you control by voice</small></span></a></li>
+          <li><a href="https://rotorlash.com"><img src="images/apps/rotorlash.svg" width="44" height="44" alt=""><span><b>ROTORLASH</b><small>Multiplayer drone combat game</small></span></a></li>
+        </ul>
+      </aside>
     </div>
   </div>
 
@@ -419,7 +455,7 @@
 
 <footer class="band">
   <div class="wrap">
-    <span>ArrowKeys. Free and open source, <a href="https://github.com/nauroman/arrowkeys/blob/main/LICENSE">MIT license</a>.</span>
+    <span>ArrowKeys. Free and open source, <a href="https://github.com/nauroman/arrowkeys/blob/main/LICENSE">MIT license</a>. <a class="wiserelay-credit" href="https://wiserelay.ca/" target="_blank" rel="noopener noreferrer" aria-label="Build by wiserelay.ca (opens in a new tab)">Build by <span class="wiserelay-credit-name">wiserelay.</span><span class="wiserelay-credit-tld">ca</span></a></span>
     <nav aria-label="Footer">
       <a href="https://github.com/nauroman/arrowkeys">Source</a>
       <a href="https://github.com/nauroman/arrowkeys/releases">Releases</a>
