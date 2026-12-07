@@ -3,6 +3,8 @@
 #import <IOKit/hidsystem/IOHIDEventSystemClient.h>
 #import <IOKit/hidsystem/IOHIDServiceClient.h>
 #import <IOKit/hid/IOHIDUsageTables.h>
+#import <IOKit/hidsystem/IOHIDLib.h>
+#import <IOKit/hidsystem/IOHIDParameter.h>
 #include <sys/sysctl.h>
 
 @interface KeyboardMapping : NSObject
@@ -13,6 +15,20 @@
 - (BOOL)updateKeyboard:(id)registryID current:(NSArray *)current restoring:(BOOL)restoring
                  write:(BOOL (^)(NSArray *))write;
 @end
+
+// Once Caps Lock acts as Option, its key can no longer switch the lock off.
+static void turnOffCapsLock(void) {
+    io_service_t system = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching(kIOHIDSystemClass));
+    if (!system) return;
+    io_connect_t connection = 0;
+    kern_return_t opened = IOServiceOpen(system, mach_task_self(), kIOHIDParamConnectType, &connection);
+    IOObjectRelease(system);
+    if (opened != KERN_SUCCESS) return;
+    bool locked = false;
+    if (IOHIDGetModifierLockState(connection, kIOHIDCapsLockState, &locked) == KERN_SUCCESS && locked)
+        IOHIDSetModifierLockState(connection, kIOHIDCapsLockState, false);
+    IOServiceClose(connection);
+}
 
 @implementation KeyboardMapping {
     NSMutableDictionary *_snapshots;
@@ -105,6 +121,7 @@ static const uint64_t caps = 0x700000039, option = 0x7000000e2;
     NSArray *services = CFBridgingRelease(IOHIDEventSystemClientCopyServices(client));
     if (!services) return NO;
     BOOL success = YES;
+    __block BOOL applied = NO;
     NSMutableSet *connected = [NSMutableSet new];
     for (id item in services) {
         IOHIDServiceClientRef service = (__bridge IOHIDServiceClientRef)item;
@@ -117,10 +134,13 @@ static const uint64_t caps = 0x700000039, option = 0x7000000e2;
             if (!IOHIDServiceClientSetProperty(service, CFSTR("UserKeyMapping"), (__bridge CFArrayRef)mapping))
                 return NO;
             NSArray *actual = CFBridgingRelease(IOHIDServiceClientCopyProperty(service, CFSTR("UserKeyMapping")));
-            return [(actual ?: @[]) isEqual:mapping];
+            BOOL written = [(actual ?: @[]) isEqual:mapping];
+            if (written && !restoring) applied = YES;
+            return written;
         }];
         if (!updated) success = NO;
     }
+    if (applied) turnOffCapsLock();
     _connectedKeyboards = connected.count;
     // A disconnected device loses its temporary mapping. Its new service has a new ID.
     // Keep the recovery record if the service list is temporarily empty.

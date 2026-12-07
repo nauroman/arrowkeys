@@ -2,8 +2,7 @@
 #import <Carbon/Carbon.h>
 #import <ApplicationServices/ApplicationServices.h>
 #import <ServiceManagement/ServiceManagement.h>
-#include <fcntl.h>
-#include <unistd.h>
+#include <signal.h>
 
 #import "Navigation.h"
 static bool held[bindingCount];
@@ -84,6 +83,7 @@ static CGEventRef translate(CGEventTapProxy proxy, CGEventType type, CGEventRef 
 
 #ifndef ARROWKEYS_TEST
 #import "KeyboardMapping.h"
+#import "BundleRemoval.h"
 #import <Security/Security.h>
 
 static BOOL isAdHocSigned(void) {
@@ -103,6 +103,7 @@ static BOOL isAdHocSigned(void) {
 @property(strong) NSMenuItem *login;
 @property(strong) NSAlert *accessibilityHelp;
 @property(strong) dispatch_source_t bundleWatcher;
+@property(strong) dispatch_source_t termination;
 @property(copy) NSString *build;
 @property BOOL adHoc;
 @property BOOL staleEntryCleared;
@@ -152,6 +153,7 @@ static BOOL isAdHocSigned(void) {
 }
 - (void)applicationWillTerminate:(NSNotification *)notification {
     if (self.bundleWatcher) dispatch_source_cancel(self.bundleWatcher);
+    if (self.termination) dispatch_source_cancel(self.termination);
     [self disconnect];
 }
 - (void)dismissAccessibilitySetup:(id)sender {
@@ -225,7 +227,10 @@ static BOOL isAdHocSigned(void) {
     // macOS lists ArrowKeys in Accessibility Settings only on a process's first access check.
     if (shouldClearAccessibilityEntry(NSUserDefaults.standardUserDefaults, self.build, self.adHoc))
         self.staleEntryCleared = clearAccessibilityEntry(NSBundle.mainBundle.bundleIdentifier);
-    self.keyboards = [KeyboardMapping new];
+    // The journal lets a relaunch restore Caps Lock after a crash or a forced quit, which leave
+    // the assignment in place until restart.
+    self.keyboards = [[KeyboardMapping alloc] initWithRecoveryDefaults:NSUserDefaults.standardUserDefaults];
+    [self.keyboards restore];
     self.item = [NSStatusBar.systemStatusBar statusItemWithLength:NSVariableStatusItemLength];
     self.item.button.image = menuBarIcon();
     self.item.button.imagePosition = NSImageOnly;
@@ -252,23 +257,21 @@ static BOOL isAdHocSigned(void) {
     });
     [self menuNeedsUpdate:menu];
     // A menu-bar process can outlive its on-disk bundle when it is moved or deleted.
-    int fd = open(NSBundle.mainBundle.bundlePath.fileSystemRepresentation, O_EVTONLY);
-    if (fd >= 0) {
-        self.bundleWatcher = dispatch_source_create(DISPATCH_SOURCE_TYPE_VNODE, fd,
-            DISPATCH_VNODE_DELETE | DISPATCH_VNODE_RENAME | DISPATCH_VNODE_REVOKE, dispatch_get_main_queue());
-        dispatch_source_set_event_handler(self.bundleWatcher, ^{
-            SMAppService *login = SMAppService.mainAppService;
-            SMAppServiceStatus status = login.status;
-            if (status == SMAppServiceStatusEnabled || status == SMAppServiceStatusRequiresApproval) {
-                BOOL removed = [login unregisterAndReturnError:NULL];
-                if (removed && status == SMAppServiceStatusEnabled)
-                    [NSUserDefaults.standardUserDefaults removeObjectForKey:loginSetupKey];
-            }
-            [NSApp terminate:nil];
-        });
-        dispatch_source_set_cancel_handler(self.bundleWatcher, ^{ close(fd); });
-        dispatch_resume(self.bundleWatcher);
-    }
+    self.bundleWatcher = watchBundleRemoval(^{
+        SMAppService *login = SMAppService.mainAppService;
+        SMAppServiceStatus status = login.status;
+        if (status == SMAppServiceStatusEnabled || status == SMAppServiceStatusRequiresApproval) {
+            BOOL removed = [login unregisterAndReturnError:NULL];
+            if (removed && status == SMAppServiceStatusEnabled)
+                [NSUserDefaults.standardUserDefaults removeObjectForKey:loginSetupKey];
+        }
+        [NSApp terminate:nil];
+    });
+    // Quit normally on SIGTERM, as from kill or launchctl, so Caps Lock is restored.
+    self.termination = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, SIGTERM, 0, dispatch_get_main_queue());
+    signal(SIGTERM, SIG_IGN);
+    dispatch_source_set_event_handler(self.termination, ^{ [NSApp terminate:nil]; });
+    dispatch_resume(self.termination);
     [self connect];
     [NSTimer scheduledTimerWithTimeInterval:2 repeats:YES block:^(NSTimer *timer){ [self connect]; }];
     // Connect and close the guide as soon as access changes, the user returns, or leaves Settings.
