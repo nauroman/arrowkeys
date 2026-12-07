@@ -24,6 +24,14 @@ The Windows edition works offline and includes the AutoHotkey runtime.
 
 Arrow Keys is open source. Review the code at https://github.com/nauroman/arrowkeys. You can also download the standalone Windows installer and verify its SHA-256 checksum at https://github.com/nauroman/arrowkeys/releases.
 
+## Screenshot
+
+The Store screenshot, 1920 × 1080, is built from [screenshot.html](screenshot.html): the website's Caps Lock + I J K L keycaps and the real tray menu in Windows dark and light mode. `menu-dark.png` and `menu-light.png` come from the `store-menu` artifact of the **Build and verify installers** workflow; replace them when the menu changes. Render it on a Mac with Chrome:
+
+```shell
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars --window-size=1920,1080 --screenshot="$PWD/dist/ArrowKeys-Microsoft-Store.png" "file://$PWD/packaging/store/screenshot.html"
+```
+
 ## Certification notes
 
 Run Arrow Keys from Start. It has no window: on first launch Windows shows an "Arrow Keys is running" notification, and the Arrow Keys icon appears in the system tray (it may be under the ^ overflow arrow). Open Notepad and type a few lines. Hold Caps Lock and tap J, L, H or O to move the cursor. Release Caps Lock and type normally. Click the tray icon to see all shortcuts, or choose Exit Arrow Keys to quit.
