@@ -32,8 +32,8 @@ jobs:
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./tests/windows-store.ps1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: store-guide
-          path: dist/store/Shortcut-guide.png
+          name: store-menu
+          path: dist/store/Menu-*.png
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows
