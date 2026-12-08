@@ -9,6 +9,11 @@ ListLines false
 if A_Args.Length && A_Args[1] = "--stop"
     ExitApp
 
+; A Store update closes the running app. Without this, Arrow Keys stays closed until the next
+; sign-in. Windows restarts it after an update only, and only once it has run for 60 seconds.
+; 1 + 2 + 8: not after a crash, a hang or a reboot (the startup task covers sign-in).
+DllCall("RegisterApplicationRestart", "ptr", 0, "uint", 1 + 2 + 8)
+
 ; Menus follow the Windows light or dark app mode, as in HotkeyAI. uxtheme exposes this only by
 ; ordinal; on Windows versions without it the menu stays light.
 uxtheme := DllCall("LoadLibrary", "str", "uxtheme.dll", "ptr")

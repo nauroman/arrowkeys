@@ -12,7 +12,8 @@ Import-Certificate -FilePath $public -CertStoreLocation Cert:\LocalMachine\Trust
 $sdk = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
 $sign = Get-ChildItem $sdk -Directory | Where-Object Name -match '^10\.' | Sort-Object { [version]$_.Name } -Descending |
     ForEach-Object { Join-Path $_.FullName 'x64\signtool.exe' } | Where-Object { Test-Path $_ } | Select-Object -First 1
-& $sign sign /fd SHA256 /sha1 $cert.Thumbprint $package
+$update = (Get-ChildItem (Resolve-Path 'dist/store-update') -Filter 'ArrowKeys.CI_*.msix').FullName
+& $sign sign /fd SHA256 /sha1 $cert.Thumbprint $package $update
 if ($LASTEXITCODE) { throw 'Package signing failed' }
 Add-AppxPackage -Path $package
 $app = Get-AppxPackage -Name ArrowKeys.CI
@@ -133,6 +134,23 @@ public class ProcessWindows {
     if (!$probe.WaitForExit(60000)) { $probe.Kill(); throw 'Packaged cursor test timed out' }
     Get-Content $trace
     if ($probe.ExitCode) { throw 'Packaged cursor test failed' }
+
+    # A Store update closes the running app. Windows restarts it only after 60 seconds of running.
+    $running = ((Get-Date) - $proc.StartTime).TotalSeconds
+    if ($running -lt 65) { Start-Sleep -Seconds ([math]::Ceiling(65 - $running)) }
+    Add-AppxPackage -Path $update -ForceApplicationShutdown
+    $app = Get-AppxPackage -Name ArrowKeys.CI
+    if ($app.Version -ne '1.1.3.0') { throw "The update did not install, found $($app.Version)" }
+    if (!$proc.WaitForExit(30000)) { throw 'The update left the old version running' }
+    $updated = $null
+    for ($i = 0; $i -lt 120 -and !$updated; $i++) {
+        Start-Sleep -Milliseconds 500
+        $updated = Get-Process ArrowKeys -ErrorAction SilentlyContinue |
+            Where-Object Path -eq (Join-Path $app.InstallLocation 'ArrowKeys.exe') | Select-Object -First 1
+    }
+    if (!$updated) { throw 'Arrow Keys did not start again after the update' }
+    if (@(Get-Process ArrowKeys -ErrorAction SilentlyContinue).Count -ne 1) { throw 'More than one Arrow Keys runs after the update' }
+    Write-Host "Arrow Keys started again from $($app.Version) after the update."
 } finally {
     Remove-AppxPackage -Package $app.PackageFullName
 }
