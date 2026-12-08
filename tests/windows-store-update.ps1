@@ -24,7 +24,7 @@ public static class Restart {
         var process = OpenProcess(0x0410, false, pid); // PROCESS_QUERY_INFORMATION | PROCESS_VM_READ
         try {
             uint size = 1024, flags; var line = new StringBuilder(1024);
-            return GetApplicationRestartSettings(process, line, ref size, out flags) == 0 ? flags : -1;
+            return GetApplicationRestartSettings(process, line, ref size, out flags) == 0 ? (long)flags : -1L;
         } finally { CloseHandle(process); }
     }
 }
