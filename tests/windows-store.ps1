@@ -50,6 +50,16 @@ public class ProcessWindows {
     [DllImport("user32.dll")] static extern bool AreDpiAwarenessContextsEqual(IntPtr a, IntPtr b);
     [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern int GetApplicationRestartSettings(IntPtr process, StringBuilder commandLine, ref uint size, out uint flags);
+    // The flags the process registered with RegisterApplicationRestart, or the error as text.
+    public static string RestartSettings(uint pid) {
+        var process = OpenProcess(0x0410, false, pid); // PROCESS_QUERY_INFORMATION | PROCESS_VM_READ
+        try {
+            uint size = 1024, flags; var line = new StringBuilder(1024);
+            int hr = GetApplicationRestartSettings(process, line, ref size, out flags);
+            return hr == 0 ? string.Format("flags {0}, command line '{1}'", flags, line) : string.Format("error 0x{0:X8}", hr);
+        } finally { CloseHandle(process); }
+    }
     // Visible windows with their titles, or every window of one class.
     public static List<IntPtr> Find(uint target, string className, bool visibleOnly) {
         var found = new List<IntPtr>();
@@ -136,6 +146,7 @@ public class ProcessWindows {
     if ($probe.ExitCode) { throw 'Packaged cursor test failed' }
 
     # A Store update closes the running app. Windows restarts it only after 60 seconds of running.
+    Write-Host "Restart registration: $([ProcessWindows]::RestartSettings([uint32]$proc.Id))"
     $running = ((Get-Date) - $proc.StartTime).TotalSeconds
     if ($running -lt 65) { Start-Sleep -Seconds ([math]::Ceiling(65 - $running)) }
     Add-AppxPackage -Path $update -ForceApplicationShutdown
@@ -148,7 +159,15 @@ public class ProcessWindows {
         $updated = Get-Process ArrowKeys -ErrorAction SilentlyContinue |
             Where-Object Path -eq (Join-Path $app.InstallLocation 'ArrowKeys.exe') | Select-Object -First 1
     }
-    if (!$updated) { throw 'Arrow Keys did not start again after the update' }
+    if (!$updated) {
+        Get-Process ArrowKeys -ErrorAction SilentlyContinue | Format-Table Id, StartTime, Path -AutoSize | Out-String | Write-Host
+        Get-WinEvent -LogName 'Microsoft-Windows-AppXDeploymentServer/Operational' -MaxEvents 40 -ErrorAction SilentlyContinue |
+            Where-Object TimeCreated -gt $proc.StartTime | Sort-Object TimeCreated |
+            ForEach-Object { Write-Host ("{0:HH:mm:ss} {1} {2}" -f $_.TimeCreated, $_.Id, ($_.Message -replace '\s+', ' ')) }
+        Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Microsoft-Windows-RestartManager'; StartTime = $proc.StartTime } -ErrorAction SilentlyContinue |
+            ForEach-Object { Write-Host ("{0:HH:mm:ss} RM {1} {2}" -f $_.TimeCreated, $_.Id, ($_.Message -replace '\s+', ' ')) }
+        throw 'Arrow Keys did not start again after the update'
+    }
     if (@(Get-Process ArrowKeys -ErrorAction SilentlyContinue).Count -ne 1) { throw 'More than one Arrow Keys runs after the update' }
     Write-Host "Arrow Keys started again from $($app.Version) after the update."
 } finally {
