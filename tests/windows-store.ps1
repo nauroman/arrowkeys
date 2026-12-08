@@ -12,8 +12,11 @@ Import-Certificate -FilePath $public -CertStoreLocation Cert:\LocalMachine\Trust
 $sdk = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
 $sign = Get-ChildItem $sdk -Directory | Where-Object Name -match '^10\.' | Sort-Object { [version]$_.Name } -Descending |
     ForEach-Object { Join-Path $_.FullName 'x64\signtool.exe' } | Where-Object { Test-Path $_ } | Select-Object -First 1
-& $sign sign /fd SHA256 /sha1 $cert.Thumbprint $package
+$update = (Get-ChildItem (Resolve-Path 'dist/store-update') -Filter 'ArrowKeys.CI_*.msix').FullName
+& $sign sign /fd SHA256 /sha1 $cert.Thumbprint $package $update
 if ($LASTEXITCODE) { throw 'Package signing failed' }
+# The update test runs on a Windows 11 runner and trusts the same certificate.
+Copy-Item $package, $public -Destination (Split-Path $update)
 Add-AppxPackage -Path $package
 $app = Get-AppxPackage -Name ArrowKeys.CI
 if (!$app) { throw 'Package registration failed' }
