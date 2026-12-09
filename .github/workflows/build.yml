@@ -183,6 +183,20 @@ jobs:
             gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false \
               --title "ArrowKeys ${GITHUB_REF_NAME#windows-v} for Windows" \
               --notes "Download ArrowKeys-Windows-Setup.exe to install ArrowKeys for your Windows account. This version includes the new ArrowKeys icon and links to the [source code]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_REF_NAME) and verified downloads in the installer. The [Windows installation and removal tests and ClamAV scan]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) passed. The standalone installer is unsigned. Use SHA256SUMS.txt and the GitHub build provenance to verify your download." ./*
+            # The download links use releases/latest, which is the newest Mac release.
+            # Put this installer there too, so those links serve it.
+            latest=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+            if [[ "$latest" != "$GITHUB_REF_NAME" ]]; then
+              mkdir latest
+              gh release download "$latest" --repo "$GITHUB_REPOSITORY" -p SHA256SUMS.txt -O latest-sums.txt
+              { grep ' ArrowKeys-Windows-Setup.exe$' SHA256SUMS.txt; grep -v ' ArrowKeys-Windows-Setup.exe$' latest-sums.txt; } > latest/SHA256SUMS.txt
+              cp ArrowKeys-Windows-Setup.exe latest/
+              gh release upload "$latest" --repo "$GITHUB_REPOSITORY" --clobber latest/ArrowKeys-Windows-Setup.exe latest/SHA256SUMS.txt
+              notes=$(gh release view "$latest" --repo "$GITHUB_REPOSITORY" --json body --jq .body | { grep -v '^The Windows installer here is ArrowKeys ' || true; })
+              printf '%s\n\nThe Windows installer here is ArrowKeys %s from [%s](%s/%s/releases/tag/%s).\n' "$notes" \
+                "${GITHUB_REF_NAME#windows-v}" "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" > latest-notes.md
+              gh release edit "$latest" --repo "$GITHUB_REPOSITORY" --notes-file latest-notes.md
+            fi
             exit 0
           fi
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "ArrowKeys $GITHUB_REF_NAME" --notes "Download ArrowKeys-Windows-Setup.exe for Windows or ArrowKeys-macOS.pkg for Mac. The Mac package works offline and opens in Apple's Installer. Both downloads passed the [installation tests and ClamAV scan]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). The assets include SHA-256 checksums and have GitHub build provenance. The Mac package is signed with Developer ID and notarized by Apple. See the README for permissions and verification." ./*
