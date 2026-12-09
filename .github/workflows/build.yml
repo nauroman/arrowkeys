@@ -108,13 +108,23 @@ jobs:
           printenv ASC_API_KEY_P8 | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
           { echo "MAC_APP_IDENTITY=$app"; echo "MAC_INSTALLER_IDENTITY=$installer"
             echo "ASC_KEY_PATH=$RUNNER_TEMP/AuthKey.p8"; } >> "$GITHUB_ENV"
-      - run: bash packaging/build-mac.sh dist
+      - run: bash packaging/build-mac.sh dist "$RUNNER_TEMP/app"
       - name: Notarize the package with Apple
         if: env.SIGN == '1'
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: bash packaging/notarize-mac.sh dist/ArrowKeys-macOS.pkg
+      # Installed copies read appcast.xml from the newest release and download the zip it names.
+      - name: Make the update for installed copies
+        if: env.SIGN == '1'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          SPARKLE_ED_KEY: ${{ secrets.SPARKLE_ED_KEY }}
+          # A dry run on main may repeat the published build number; a release may not.
+          REQUIRE_NEWER: ${{ startsWith(github.ref, 'refs/tags/v') && '1' || '0' }}
+        run: bash packaging/mac-update.sh "$RUNNER_TEMP/app/ArrowKeys.app" dist
       - run: bash tests/macos-install.sh "$PWD/macos"
       - name: Test install, cursor movement, uninstall and reinstall on a clean Mac
         env:
@@ -199,4 +209,4 @@ jobs:
             fi
             exit 0
           fi
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "ArrowKeys $GITHUB_REF_NAME" --notes "Download ArrowKeys-Windows-Setup.exe for Windows or ArrowKeys-macOS.pkg for Mac. The Mac package works offline and opens in Apple's Installer. Both downloads passed the [installation tests and ClamAV scan]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). The assets include SHA-256 checksums and have GitHub build provenance. The Mac package is signed with Developer ID and notarized by Apple. See the README for permissions and verification." ./*
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "ArrowKeys $GITHUB_REF_NAME" --notes "Download ArrowKeys-Windows-Setup.exe for Windows or ArrowKeys-macOS.pkg for Mac. The Mac package works offline and opens in Apple's Installer. Installed copies of ArrowKeys for Mac get this version by themselves, from ArrowKeys-macOS-update.zip and the signed appcast.xml. Both downloads passed the [installation tests and ClamAV scan]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). The assets include SHA-256 checksums and have GitHub build provenance. The Mac package is signed with Developer ID and notarized by Apple. See the README for permissions and verification." ./*

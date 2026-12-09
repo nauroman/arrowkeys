@@ -34,10 +34,25 @@ for cycle in 1 2; do
   prompt_refs=$(nm -u "$app/Contents/MacOS/ArrowKeys" | grep -F kAXTrustedCheckOptionPrompt || true)
   [[ -z "$prompt_refs" ]]
   lipo "$app/Contents/MacOS/ArrowKeys" -verify_arch arm64 x86_64
+  # Sparkle and its helpers are sealed into the app's signature.
+  codesign --verify --strict --deep "$app"
+  test -e "$app/Contents/Frameworks/Sparkle.framework/Versions/B/Autoupdate"
+  test ! -e "$app/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices"
+  test -s "$app/Contents/Resources/Sparkle-LICENSE.txt"
+  feed=$(/usr/libexec/PlistBuddy -c 'Print SUFeedURL' "$app/Contents/Info.plist" 2>/dev/null || true)
   if [[ ${MAC_EXPECT_SIGNED:-} == 1 ]]; then
     # The team requirement lets macOS keep Accessibility access across updates.
     codesign --verify --strict -R='anchor apple generic and certificate leaf[subject.OU] = "B7UFH23G3L"' "$app"
     [[ $(codesign -dv "$app" 2>&1) == *'(runtime)'* ]]
+    # Release builds update themselves, only with updates and lists signed by the update key.
+    test "$feed" = https://github.com/nauroman/arrowkeys/releases/latest/download/appcast.xml
+    for key in SUVerifyUpdateBeforeExtraction SURequireSignedFeed SUAutomaticallyUpdate; do
+      test "$(/usr/libexec/PlistBuddy -c "Print $key" "$app/Contents/Info.plist")" = true
+    done
+    test -n "$(/usr/libexec/PlistBuddy -c 'Print SUPublicEDKey' "$app/Contents/Info.plist")"
+  else
+    # Test builds never replace themselves with the published version.
+    test -z "$feed"
   fi
   pkgutil --pkg-info com.nauroman.arrowkeys.native
   cmp "$repo/assets/ArrowKeys.icns" "$app/Contents/Resources/ArrowKeys.icns"
