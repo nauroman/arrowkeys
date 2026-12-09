@@ -21,7 +21,7 @@ app="$stage/ArrowKeys Store.app"
 contents="$app/Contents"
 id=com.nauroman.ArrowKeys.Store
 version=1.0
-build_number=${MAC_STORE_BUILD_NUMBER:-6}
+build_number=${MAC_STORE_BUILD_NUMBER:-7}
 mkdir -p "$contents/MacOS" "$contents/Resources" "$contents/Helpers"
 cp "$repo/macos/Info.plist" "$contents/Info.plist"
 cp "$repo/assets/ArrowKeys.icns" "$repo/assets/ArrowKeysMenuTemplate.svg" "$repo/LICENSE" "$contents/Resources/"
