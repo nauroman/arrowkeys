@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 466 466" role="img" aria-labelledby="hotkeyai-title">
+  <title id="hotkeyai-title">HotkeyAI</title>
+  <g id="hotkeyai-keycap">
+    <path id="hotkeyai-edge" fill="#321D94" d="M0 350H466V413C466 443 444 466 413 466H53C22 466 0 443 0 413Z"/>
+    <path id="hotkeyai-face" fill="#5B3DF0" d="M60 0H406C440 0 466 26 466 60V381C466 412 445 434 414 434H52C21 434 0 412 0 381V60C0 26 26 0 60 0Z"/>
+  </g>
+  <path id="hotkeyai-sparkle" fill="#FCF8F0" d="M232.5 69.5C247.7 151.6 306.3 212.4 389.5 225.7C309.8 237.8 248 295.4 232.5 376C218.5 295.8 154.2 237.7 75 225.7C158 213.7 218.3 151.2 232.5 69.5Z"/>
+</svg>
