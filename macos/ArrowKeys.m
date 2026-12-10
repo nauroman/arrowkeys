@@ -84,6 +84,7 @@ static CGEventRef translate(CGEventTapProxy proxy, CGEventType type, CGEventRef 
 #ifndef ARROWKEYS_TEST
 #import "KeyboardMapping.h"
 #import "BundleRemoval.h"
+#import "Updater.h"
 #import <Security/Security.h>
 
 static BOOL isAdHocSigned(void) {
@@ -102,6 +103,7 @@ static BOOL isAdHocSigned(void) {
 @property(strong) NSMenuItem *status;
 @property(strong) NSMenuItem *login;
 @property(strong) NSAlert *accessibilityHelp;
+@property(strong) Updater *updater;
 @property(strong) dispatch_source_t bundleWatcher;
 @property(strong) dispatch_source_t termination;
 @property(copy) NSString *build;
@@ -243,6 +245,11 @@ static BOOL isAdHocSigned(void) {
     [menu addItemWithTitle:@"Accessibility Settings…" action:@selector(access:) keyEquivalent:@""].target = self;
     self.login = [menu addItemWithTitle:@"Open at Login" action:@selector(toggleLogin:) keyEquivalent:@""];
     self.login.target = self;
+    // The Developer ID build updates itself from GitHub releases; see Updater.h.
+    self.updater = [Updater new];
+    [self.updater start];
+    if (self.updater.available)
+        [menu addItemWithTitle:@"Check for Updates…" action:@selector(checkForUpdates:) keyEquivalent:@""].target = self.updater;
     [menu addItemWithTitle:@"About ArrowKeys…" action:@selector(showProjectPage:) keyEquivalent:@""].target = self;
     [menu addItemWithTitle:@"Quit ArrowKeys" action:@selector(terminate:) keyEquivalent:@"q"].target = NSApp;
     self.item.menu = menu;
