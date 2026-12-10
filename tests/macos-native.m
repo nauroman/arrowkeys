@@ -114,17 +114,23 @@ int main(void) {
         testOpenAtLoginDefault();
         [NSApplication sharedApplication];
         NSImage *icon = menuBarIcon();
-        assert(icon.isTemplate && NSEqualSizes(icon.size, NSMakeSize(26, 18)));
-        CGImageRef rendered = [icon CGImageForProposedRect:NULL context:nil hints:nil];
-        assert(rendered);
-        NSBitmapImageRep *mask = [[NSBitmapImageRep alloc] initWithCGImage:rendered];
-        // Both center keys have a transparent arrow surrounded by a solid keycap.
-        NSInteger middle = mask.pixelsWide / 2;
-        for (NSInteger row = 1; row <= 3; row += 2) {
-            NSInteger y = mask.pixelsHigh * row / 4;
-            assert([mask colorAtX:middle y:y].alphaComponent < 0.15);
-            assert([mask colorAtX:mask.pixelsWide * 9 / 26 y:y].alphaComponent > 0.8);
-        }
+        assert(icon.isTemplate && NSEqualSizes(icon.size, NSMakeSize(18, 18)));
+        // Drawn at 2x, as on a Retina menu bar, on the icon's 466-unit grid (y from the top).
+        NSBitmapImageRep *mask = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:466
+            pixelsHigh:466 bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO
+            colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0];
+        [NSGraphicsContext saveGraphicsState];
+        NSGraphicsContext.currentContext = [NSGraphicsContext graphicsContextWithBitmapImageRep:mask];
+        [icon drawInRect:NSMakeRect(0, 0, 466, 466)];
+        [NSGraphicsContext restoreGraphicsState];
+        CGFloat (^alpha)(NSInteger, NSInteger) = ^(NSInteger x, NSInteger y) {
+            return [mask colorAtX:x y:y].alphaComponent;
+        };
+        // A solid keycap face with the four arrows cut out, then a gap and the keycap's edge.
+        assert(alpha(100, 80) > 0.8 && alpha(400, 330) > 0.8);
+        assert(alpha(233, 196) < 0.15);                       // where the arrows cross
+        assert(alpha(233, 70) < 0.15 && alpha(370, 196) < 0.15); // up and right arrowheads
+        assert(alpha(233, 403) < 0.15 && alpha(233, 440) > 0.8); // gap above the edge, the edge
         puts("Loaded and rendered the branded menu bar template with transparent arrow cutouts.");
         NSTextView *text = [[NSTextView alloc] initWithFrame:NSMakeRect(0, 0, 640, 240)];
         text.font = [NSFont monospacedSystemFontOfSize:15 weight:NSFontWeightRegular];
