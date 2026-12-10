@@ -126,11 +126,13 @@ int main(void) {
         CGFloat (^alpha)(NSInteger, NSInteger) = ^(NSInteger x, NSInteger y) {
             return [mask colorAtX:x y:y].alphaComponent;
         };
-        // A solid keycap face with the four arrows cut out, then a gap and the keycap's edge.
+        // A 15-point key centred on the 18 points (as Ambitype and HotkeyAI draw theirs): a solid face with the four
+        // arrows cut out, then a gap and the keycap's edge, and 1.5 points of nothing around it.
         assert(alpha(100, 80) > 0.8 && alpha(400, 330) > 0.8);
-        assert(alpha(233, 196) < 0.15);                       // where the arrows cross
-        assert(alpha(233, 70) < 0.15 && alpha(370, 196) < 0.15); // up and right arrowheads
-        assert(alpha(233, 403) < 0.15 && alpha(233, 440) > 0.8); // gap above the edge, the edge
+        assert(alpha(233, 200) < 0.15);                        // where the arrows cross
+        assert(alpha(233, 97) < 0.15 && alpha(346, 200) < 0.15); // up and right arrowheads
+        assert(alpha(233, 375) < 0.15 && alpha(233, 410) > 0.8); // gap above the edge, the edge
+        assert(alpha(20, 233) < 0.15 && alpha(233, 446) < 0.15); // the margin left and below
         puts("Loaded and rendered the branded menu bar template with transparent arrow cutouts.");
         NSTextView *text = [[NSTextView alloc] initWithFrame:NSMakeRect(0, 0, 640, 240)];
         text.font = [NSFont monospacedSystemFontOfSize:15 weight:NSFontWeightRegular];
