@@ -1,5 +1,7 @@
 # Builds every ArrowKeys icon file from the one source drawing, assets/ArrowKeys.svg:
-#   assets/ArrowKeys.icns       Mac app and installer (Apple's icon grid: 824 of 1024 pixels, with its drop shadow)
+#   assets/ArrowKeys.icns       Mac app (Apple's icon grid: 824 of 1024 pixels, with its drop shadow). The keycap takes
+#                               macOS's icon shape, which macOS 26 and later clip every app icon to: its own corners
+#                               would lose the wall at the bottom
 #   assets/ArrowKeys.png        Windows Store tiles (packaging/store/export-icons.py) and the Mac installer sidebar
 #   assets/ArrowKeys.ico        Windows installer, shortcuts and tray
 #   docs/images/icon-256.webp   README and the website's link preview
@@ -7,7 +9,7 @@
 # The menu bar icon, assets/ArrowKeysMenuTemplate.svg, is drawn apart (on the measures Ambitype and HotkeyAI use for
 # theirs) and used as it is.
 # Needs macOS (AppKit draws the SVG) and Pillow. Usage: python3 tools/icons/build-icons.py
-import os, shutil, subprocess, sys, tempfile
+import os, re, shutil, subprocess, sys, tempfile
 
 from PIL import Image
 
@@ -23,9 +25,19 @@ def main() -> None:
         subprocess.run(["swiftc", "-O", os.path.join(ROOT, "tools", "icons", "rasterize.swift"), "-o", rasterizer],
                        check=True)
 
-        def render(pixels: int, inset: float, shadow: bool = False) -> Image.Image:
-            out = os.path.join(work, f"{pixels}-{inset}-{shadow}.png")
-            subprocess.run([rasterizer, SOURCE, out, str(pixels), str(inset), "1" if shadow else "0"], check=True)
+        # The Mac icon draws the keycap itself, in macOS's shape and the SVG's colors, and the arrows over it.
+        svg = open(SOURCE, encoding="utf-8").read()
+        face = re.search(r'id="arrowkeys-face" fill="(#[0-9A-Fa-f]{6})"', svg)[1]
+        wall = re.search(r'id="arrowkeys-edge" fill="(#[0-9A-Fa-f]{6})"', svg)[1]
+        arrows = os.path.join(work, "arrows.svg")
+        with open(arrows, "w", encoding="utf-8") as f:
+            f.write(re.sub(r'<g id="arrowkeys-keycap">.*?</g>', "", svg, flags=re.S))
+
+        def render(pixels: int, inset: float, shadow: bool = False, mac: bool = False) -> Image.Image:
+            out = os.path.join(work, f"{pixels}-{inset}-{shadow}-{mac}.png")
+            shape = ["squircle", face, wall] if mac else []
+            subprocess.run([rasterizer, arrows if mac else SOURCE, out, str(pixels), str(inset), "1" if shadow else "0",
+                            *shape], check=True)
             return Image.open(out).convert("RGBA")
 
         render(1024, FLAT_INSET).save(os.path.join(ROOT, "assets", "ArrowKeys.png"), optimize=True)
@@ -42,7 +54,7 @@ def main() -> None:
         for points in (16, 32, 128, 256, 512):
             for scale in (1, 2):
                 name = f"icon_{points}x{points}{'@2x' if scale == 2 else ''}.png"
-                render(points * scale, MAC_INSET, shadow=True).save(os.path.join(iconset, name))
+                render(points * scale, MAC_INSET, shadow=True, mac=True).save(os.path.join(iconset, name))
         subprocess.run(["iconutil", "-c", "icns", iconset, "-o", os.path.join(ROOT, "assets", "ArrowKeys.icns")],
                        check=True)
 
