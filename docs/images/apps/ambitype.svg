@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 466 466" role="img" aria-labelledby="ambitype-title">
+  <title id="ambitype-title">Ambitype</title>
+  <g id="ambitype-keycap">
+    <path id="ambitype-edge" fill="#034CB0" d="M0 350H466V413C466 443 444 466 413 466H53C22 466 0 443 0 413Z"/>
+    <path id="ambitype-face" fill="#007AFF" d="M60 0H406C440 0 466 26 466 60V381C466 412 445 434 414 434H52C21 434 0 412 0 381V60C0 26 26 0 60 0Z"/>
+  </g>
+  <g id="ambitype-legend" fill="#FCF8F0" fill-rule="evenodd">
+    <path id="ambitype-latin-a" d="M124 64H169Q171 64 172 66L234 225Q234.6 227 232.4 227H192.5Q191 227 190.5 225.5L179 193H114.5L102.6 225.5Q102.1 227 100.6 227H61Q59 227 59.8 225L122 66Q122.7 64 124 64ZM146.6 102L125.1 160.9H168.1Z"/>
+    <path id="ambitype-cyrillic-ef" d="M306 212.5H341Q343 212.5 343 214.5V236.4C389.3 236.4 418 262 418 300.2C418 338.6 389.3 364.2 343 364.2V385Q343 387 341 387H306Q304.5 387 304.5 385V364.2C257 364.2 227.5 339.4 227.5 300.2C227.5 261 257 236.4 304.5 236.4V214.5Q304.5 212.5 306 212.5ZM304.5 266.5C280 266.5 266 279 266 300.2C266 321 280.5 334 304.5 334ZM343 266.5V334C366.5 334 379.1 321 379.1 300.2C379.1 279.5 366.9 266.5 343 266.5Z"/>
+  </g>
+</svg>

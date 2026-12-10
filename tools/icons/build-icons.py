@@ -4,7 +4,8 @@
 #   assets/ArrowKeys.ico        Windows installer, shortcuts and tray
 #   docs/images/icon-256.webp   README and the website's link preview
 #   docs/images/favicon-64.webp the website's tab icon and header
-# The menu bar icon, assets/ArrowKeysMenuTemplate.svg, is drawn by hand and used as it is.
+# The menu bar icon, assets/ArrowKeysMenuTemplate.svg, is drawn apart (on the measures Ambitype and HotkeyAI use for
+# theirs) and used as it is.
 # Needs macOS (AppKit draws the SVG) and Pillow. Usage: python3 tools/icons/build-icons.py
 import os, shutil, subprocess, sys, tempfile
 
@@ -29,9 +30,10 @@ def main() -> None:
 
         render(1024, FLAT_INSET).save(os.path.join(ROOT, "assets", "ArrowKeys.png"), optimize=True)
 
-        # Each Windows size is drawn at its own size, so the small ones stay sharp.
+        # Each Windows size is drawn at its own size, so the small ones stay sharp. One pixel of margin per 32 (at least
+        # one), as HotkeyAI's and Ambitype's tray icons have: the three keycaps are as big in the notification area.
         sizes = (16, 20, 24, 32, 40, 48, 64, 128, 256)
-        icons = [render(n, FLAT_INSET) for n in sizes]
+        icons = [render(n, max(1, round(n / 32)) / n) for n in sizes]
         icons[-1].save(os.path.join(ROOT, "assets", "ArrowKeys.ico"), sizes=[(n, n) for n in sizes],
                        append_images=icons[:-1])
 

@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 466 466">
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18">
   <title>ArrowKeys</title>
-  <!-- The ArrowKeys keycap in one color for the menu bar: the face with its four arrows cut out,
-       and the keycap's edge below a narrow gap. Thicker arrows than the app icon, to read at 18 pt. -->
-  <path fill="black" fill-rule="evenodd" d="M70 0H396A70 70 0 0 1 466 70V322A70 70 0 0 1 396 392H70A70 70 0 0 1 0 322V70A70 70 0 0 1 70 0Z
-    M233 46L289 122H259V170H324V140L400 196L324 252V222H259V270H289L233 346L177 270H207V222H142V252L66 196L142 140V170H207V122H177Z"/>
-  <path fill="black" d="M0 414H466V424A42 42 0 0 1 424 466H42A42 42 0 0 1 0 424Z"/>
+  <!-- The ArrowKeys keycap in one color for the menu bar, on the measures Ambitype and HotkeyAI use too, so the three
+       keycaps sit in the menu bar alike: a 15-point key centred on 18 points, its face with the four arrows cut out
+       (thicker than the app icon's, to read at this size), a 1-point gap and a 1.5-point wall below it, corners
+       of 60/466 as in assets/ArrowKeys.svg. -->
+  <path fill="black" fill-rule="evenodd" d="M16.5 3.431L16.5 12.069C16.5 13.135 15.635 14 14.569 14L3.431 14C2.365 14 1.5 13.135 1.5 12.069L1.5 3.431C1.5 2.365 2.365 1.5 3.431 1.5L14.569 1.5C15.635 1.5 16.5 2.365 16.5 3.431ZM7.214 5.39L8.171 5.39L8.171 6.921L6.098 6.921L6.098 5.964L3.675 7.75L6.098 9.536L6.098 8.579L8.171 8.579L8.171 10.11L7.214 10.11L9 12.533L10.786 10.11L9.829 10.11L9.829 8.579L11.902 8.579L11.902 9.536L14.325 7.75L11.902 5.964L11.902 6.921L9.829 6.921L9.829 5.39L10.786 5.39L9 2.967Z"/>
+  <path fill="black" d="M16.5 14.569C16.5 15.635 15.635 16.5 14.569 16.5L3.431 16.5C2.365 16.5 1.5 15.635 1.5 14.569L1.5 14.27C2.014 14.725 2.691 15 3.431 15L14.569 15C15.309 15 15.986 14.725 16.5 14.27Z"/>
 </svg>
