@@ -1,14 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="26" height="18" viewBox="0 0 26 18">
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18">
   <title>ArrowKeys</title>
-  <!-- Four keycaps with transparent arrow cutouts, sized for the menu bar. -->
-  <g fill="black" fill-rule="evenodd">
-    <path d="M11 0.5h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2Z
-             M13 1.7l2.7 3h-1.85v2.5h-1.7v-2.5H10.3Z"/>
-    <path d="M2 9.5h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2Z
-             M1.2 13.5l3-2.7v1.85h2.5v1.7H4.2v1.85Z"/>
-    <path d="M11 9.5h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2Z
-             M13 16.3l-2.7-3h1.85v-2.5h1.7v2.5h1.85Z"/>
-    <path d="M20 9.5h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2Z
-             M24.8 13.5l-3 2.7v-1.85h-2.5v-1.7h2.5V10.8Z"/>
-  </g>
+  <!-- The ArrowKeys keycap in one color for the menu bar, on the measures Ambitype and HotkeyAI use too, so the three
+       keycaps sit in the menu bar alike: a 15-point key centred on 18 points, its face with the four arrows cut out
+       (thicker than the app icon's, to read at this size), a 1-point gap and a 1.5-point wall below it, corners
+       of 60/466 as in assets/ArrowKeys.svg. -->
+  <path fill="black" fill-rule="evenodd" d="M16.5 3.431L16.5 12.069C16.5 13.135 15.635 14 14.569 14L3.431 14C2.365 14 1.5 13.135 1.5 12.069L1.5 3.431C1.5 2.365 2.365 1.5 3.431 1.5L14.569 1.5C15.635 1.5 16.5 2.365 16.5 3.431ZM7.214 5.39L8.171 5.39L8.171 6.921L6.098 6.921L6.098 5.964L3.675 7.75L6.098 9.536L6.098 8.579L8.171 8.579L8.171 10.11L7.214 10.11L9 12.533L10.786 10.11L9.829 10.11L9.829 8.579L11.902 8.579L11.902 9.536L14.325 7.75L11.902 5.964L11.902 6.921L9.829 6.921L9.829 5.39L10.786 5.39L9 2.967Z"/>
+  <path fill="black" d="M16.5 14.569C16.5 15.635 15.635 16.5 14.569 16.5L3.431 16.5C2.365 16.5 1.5 15.635 1.5 14.569L1.5 14.27C2.014 14.725 2.691 15 3.431 15L14.569 15C15.309 15 15.986 14.725 16.5 14.27Z"/>
 </svg>
