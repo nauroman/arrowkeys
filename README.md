@@ -107,7 +107,7 @@ ArrowKeys starts automatically when you log in. To change that, click **Open at 
 
 ### Update or remove it on a Mac
 
-- **Update:** versions after 1.2.2 update themselves. Once a day ArrowKeys checks for a new version, downloads it in the background and installs it when you are away from the computer, or when you quit it. To check right away, choose **Check for Updates…** in its menu. For version 1.2.2 or older, download the new package and install it over the old one. Updates keep the Accessibility permission. Updating from version 1.1.4 or older is the one exception: turn ArrowKeys on in Accessibility settings once more.
+- **Update:** versions after 1.2.4 update themselves. Once a day ArrowKeys checks for a new version, downloads it in the background and installs it when you are away from the computer, or when you quit it. To check right away, choose **Check for Updates…** in its menu. For version 1.2.4 or older, download the new package and install it over the old one. Updates keep the Accessibility permission. Updating from version 1.1.4 or older is the one exception: turn ArrowKeys on in Accessibility settings once more.
 - **Remove:** choose **Quit ArrowKeys** in its menu, then move **ArrowKeys** from the **Applications** folder to the Trash. Caps Lock goes back to how it was.
 
 ## Set up on Windows
