@@ -3,7 +3,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: ['v*', 'windows-v*']
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -14,12 +14,8 @@ jobs:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Check that a windows-v tag matches the installer version
-        if: startsWith(github.ref, 'refs/tags/windows-v')
-        shell: pwsh
-        run: |
-          $version = (Select-String -Path packaging/windows.iss -Pattern '^AppVersion=(.+)$').Matches[0].Groups[1].Value
-          if ("windows-v$version" -ne $env:GITHUB_REF_NAME) { throw "Tag $env:GITHUB_REF_NAME does not match AppVersion $version in packaging/windows.iss" }
+      # Windows ships only through the Microsoft Store. The standalone installer is built here only
+      # as a test fixture: people who installed it earlier may still run it next to the Store edition.
       - shell: pwsh
         run: ./packaging/build-windows.ps1 -OutputDirectory dist
       - shell: pwsh
@@ -45,10 +41,6 @@ jobs:
         with:
           name: store-menu
           path: dist/store/Menu-*.png
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: windows
-          path: dist/ArrowKeys-Windows-Setup.exe
 
   # Windows Server does not restart an app after a package update, so check that on Windows 11.
   windows-update:
@@ -65,7 +57,6 @@ jobs:
         run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./tests/windows-store-update.ps1 -Packages (Resolve-Path store-update)
 
   macos:
-    if: "!startsWith(github.ref, 'refs/tags/windows-v')"
     # Run the universal app on Intel for PRs and releases, and Apple silicon on main.
     runs-on: ${{ github.ref == 'refs/heads/main' && 'macos-15' || 'macos-15-intel' }}
     # Release tags, and manual runs on main for a dry run, sign with Developer ID and notarize.
@@ -142,17 +133,12 @@ jobs:
 
   scan:
     needs: [windows, macos]
-    if: >-
-      !cancelled() && needs.windows.result == 'success' &&
-      (needs.macos.result == 'success' ||
-      (startsWith(github.ref, 'refs/tags/windows-v') && needs.macos.result == 'skipped'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: '{windows,macos}'
+          name: macos
           path: dist
-          merge-multiple: true
       - name: Scan release downloads with ClamAV
         run: |
           docker pull clamav/clamav:stable
@@ -160,9 +146,7 @@ jobs:
           docker run --rm --network none --entrypoint clamscan -v "$PWD/dist:/scan:ro" clamav/clamav:stable --recursive /scan
 
   release:
-    if: >-
-      !cancelled() && needs.scan.result == 'success' && github.event_name == 'push' &&
-      (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/windows-v'))
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: scan
     runs-on: ubuntu-latest
     permissions:
@@ -172,11 +156,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: '{windows,macos}'
+          name: macos
           path: dist
-          merge-multiple: true
-      - name: Include the corresponding AutoHotkey source
-        run: curl -fsSL --retry 3 https://github.com/AutoHotkey/AutoHotkey/archive/refs/tags/v2.0.32.tar.gz -o dist/AutoHotkey-2.0.32-source.tar.gz
       - name: Publish build provenance
         uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
         with:
@@ -186,27 +167,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum ArrowKeys-* AutoHotkey-* > SHA256SUMS.txt
-          if [[ "$GITHUB_REF_NAME" == windows-v* ]]; then
-            test -f ArrowKeys-Windows-Setup.exe
-            test ! -e ArrowKeys-macOS.pkg
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false \
-              --title "ArrowKeys ${GITHUB_REF_NAME#windows-v} for Windows" \
-              --notes "Download ArrowKeys-Windows-Setup.exe to install ArrowKeys for your Windows account. This version includes the new ArrowKeys icon and links to the [source code]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$GITHUB_REF_NAME) and verified downloads in the installer. The [Windows installation and removal tests and ClamAV scan]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) passed. The standalone installer is unsigned. Use SHA256SUMS.txt and the GitHub build provenance to verify your download." ./*
-            # The download links use releases/latest, which is the newest Mac release.
-            # Put this installer there too, so those links serve it.
-            latest=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
-            if [[ "$latest" != "$GITHUB_REF_NAME" ]]; then
-              mkdir latest
-              gh release download "$latest" --repo "$GITHUB_REPOSITORY" -p SHA256SUMS.txt -O latest-sums.txt
-              { grep ' ArrowKeys-Windows-Setup.exe$' SHA256SUMS.txt; grep -v ' ArrowKeys-Windows-Setup.exe$' latest-sums.txt; } > latest/SHA256SUMS.txt
-              cp ArrowKeys-Windows-Setup.exe latest/
-              gh release upload "$latest" --repo "$GITHUB_REPOSITORY" --clobber latest/ArrowKeys-Windows-Setup.exe latest/SHA256SUMS.txt
-              notes=$(gh release view "$latest" --repo "$GITHUB_REPOSITORY" --json body --jq .body | { grep -v '^The Windows installer here is ArrowKeys ' || true; })
-              printf '%s\n\nThe Windows installer here is ArrowKeys %s from [%s](%s/%s/releases/tag/%s).\n' "$notes" \
-                "${GITHUB_REF_NAME#windows-v}" "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" > latest-notes.md
-              gh release edit "$latest" --repo "$GITHUB_REPOSITORY" --notes-file latest-notes.md
-            fi
-            exit 0
-          fi
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "ArrowKeys $GITHUB_REF_NAME" --notes "Download ArrowKeys-Windows-Setup.exe for Windows or ArrowKeys-macOS.pkg for Mac. The Mac package works offline and opens in Apple's Installer. Installed copies of ArrowKeys for Mac get this version by themselves, from ArrowKeys-macOS-update.zip and the signed appcast.xml. Both downloads passed the [installation tests and ClamAV scan]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). The assets include SHA-256 checksums and have GitHub build provenance. The Mac package is signed with Developer ID and notarized by Apple. See the README for permissions and verification." ./*
+          sha256sum ArrowKeys-* > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "ArrowKeys $GITHUB_REF_NAME" --notes "Download ArrowKeys-macOS.pkg to install ArrowKeys on a Mac. The package works offline and opens in Apple's Installer. Installed copies of ArrowKeys for Mac get this version by themselves, from ArrowKeys-macOS-update.zip and the signed appcast.xml. The package passed the [installation tests and ClamAV scan]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). The assets include SHA-256 checksums and have GitHub build provenance. The package is signed with Developer ID and notarized by Apple. On Windows, get ArrowKeys from the [Microsoft Store](https://apps.microsoft.com/detail/9NTNKTVCJ1J1). See the README for permissions and verification." ./*
