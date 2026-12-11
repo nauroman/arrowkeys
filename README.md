@@ -10,7 +10,7 @@ Free for <b>Windows</b> and <b>Mac</b>.</p>
 
 <p align="center">
   <a href="https://apps.microsoft.com/detail/9NTNKTVCJ1J1"><img alt="Get it from Microsoft Store" src="https://img.shields.io/badge/Get_it_from-Microsoft_Store-111111?style=for-the-badge&labelColor=111111"></a>
-  <a href="https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-macOS.pkg"><img alt="Download for Mac: signed by Apple" src="https://img.shields.io/badge/Download_for_Mac-signed_by_Apple-e0611c?style=for-the-badge&labelColor=111111"></a>
+  <a href="https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-macOS.pkg"><img alt="Download for Mac: notarized by Apple" src="https://img.shields.io/badge/Download_for_Mac-notarized_by_Apple-e0611c?style=for-the-badge&labelColor=111111"></a>
 </p>
 
 <p align="center">
@@ -69,15 +69,11 @@ Holding a key repeats it, just like a real arrow key.
 
 <p>
   <a href="https://apps.microsoft.com/detail/9NTNKTVCJ1J1"><img alt="Get it from Microsoft Store" src="https://img.shields.io/badge/Get_it_from-Microsoft_Store-111111?style=for-the-badge&labelColor=111111"></a>
-  <a href="https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-macOS.pkg"><img alt="Download for Mac: signed by Apple" src="https://img.shields.io/badge/Download_for_Mac-signed_by_Apple-e0611c?style=for-the-badge&labelColor=111111"></a>
+  <a href="https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-macOS.pkg"><img alt="Download for Mac: notarized by Apple" src="https://img.shields.io/badge/Download_for_Mac-notarized_by_Apple-e0611c?style=for-the-badge&labelColor=111111"></a>
 </p>
 
-On Windows, the usual way is the Microsoft Store. It keeps ArrowKeys updated, and Microsoft reviews every version first. On a Mac, use the signed download. It updates itself.
-
-| | Usual way | Other way |
-| --- | --- | --- |
-| **Windows** | [Arrow Keys in the Microsoft Store](https://apps.microsoft.com/detail/9NTNKTVCJ1J1) | [ArrowKeys-Windows-Setup.exe](https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-Windows-Setup.exe), for computers without the Microsoft Store |
-| **Mac** | [ArrowKeys-macOS.pkg](https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-macOS.pkg), signed and notarized, for macOS 13 or newer | [Build from source](#more-details) |
+- **Windows:** [Arrow Keys in the Microsoft Store](https://apps.microsoft.com/detail/9NTNKTVCJ1J1). The Store keeps it updated, and Microsoft reviews every version first.
+- **Mac:** [ArrowKeys-macOS.pkg](https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-macOS.pkg), signed and notarized, for macOS 13 or newer. It updates itself.
 
 ## Set up the Mac download
 
@@ -93,7 +89,7 @@ The Mac download needs macOS 13 or newer and works on Apple silicon and Intel Ma
 
 Choose **Open Accessibility Settings** and turn on the switch next to **ArrowKeys**. The ArrowKeys window closes by itself as soon as access is on.
 
-**3. Check the menu bar.** ArrowKeys lives in the menu bar at the top of the screen. It has no window or Dock icon. Click its four-arrow icon to see its menu:
+**3. Check the menu bar.** ArrowKeys lives in the menu bar at the top of the screen. It has no window or Dock icon. Click its keycap icon to see its menu:
 
 <img src="docs/images/mac-menu.webp" width="300" alt="ArrowKeys menu: Navigation active, Accessibility Settings…, Open at Login (checked), Quit ArrowKeys">
 
@@ -110,15 +106,13 @@ ArrowKeys starts automatically when you log in. To change that, click **Open at 
 
 Install **[Arrow Keys from the Microsoft Store](https://apps.microsoft.com/detail/9NTNKTVCJ1J1)** and open it once. It starts automatically when you sign in.
 
-On a computer without the Microsoft Store, download [**ArrowKeys-Windows-Setup.exe**](https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-Windows-Setup.exe) and run it. This installer has no publisher signature, so Windows may show **Windows protected your PC**. Choose **More info**, then **Run anyway**.
-
 After installation, open any text, hold **Caps Lock** and press **J**. To remove ArrowKeys, uninstall it in **Settings → Apps → Installed apps**.
 
 ## Questions
 
 <details><summary><b>The cursor doesn't move. What should I check?</b></summary>
 
-On a Mac, click the four-arrow icon in the menu bar. If the menu does not say **Navigation active**, choose the item at the top and follow the steps. Some apps, games and windows running as administrator on Windows may ignore simulated keys.
+On a Mac, click the ArrowKeys keycap in the menu bar. If the menu does not say **Navigation active**, choose the item at the top and follow the steps. Some apps, games and windows running as administrator on Windows may ignore simulated keys.
 
 </details>
 <details><summary><b>The Accessibility switch is on, but ArrowKeys still asks for access.</b></summary>
@@ -133,7 +127,7 @@ Yes, with **Shift**. Only the Caps Lock toggle is turned off while ArrowKeys run
 </details>
 <details><summary><b>Is it safe to give ArrowKeys Accessibility access?</b></summary>
 
-macOS asks for this permission for any app that presses keys for you. ArrowKeys only reacts to its eight shortcuts. It does not record what you type, collect data or connect to the internet. The [source code](macos/ArrowKeys.m) is public, and every release is built on GitHub from that code and scanned for viruses. See the [privacy policy](PRIVACY.md).
+macOS asks for this permission for any app that presses keys for you. ArrowKeys only reacts to its eight shortcuts. It does not record what you type or collect data. The Mac download goes online only to check GitHub for its own updates. The [source code](macos/ArrowKeys.m) is public, and every release is built on GitHub from that code and scanned for viruses. See the [privacy policy](PRIVACY.md).
 
 </details>
 <details><summary><b>Does it work with my keyboard layout?</b></summary>
@@ -144,7 +138,7 @@ ArrowKeys uses key positions, not letters. On a Mac, the shortcuts stay on the s
 
 ## More details
 
-<details><summary><b>For technical users: how each edition works, running from source, verifying downloads</b></summary>
+<details><summary><b>For technical users: how each edition works, running from source, verifying the Mac download</b></summary>
 
 ### Mac
 
@@ -160,7 +154,7 @@ A separate sandboxed edition for the Mac App Store targets macOS 15.2 and later.
 
 ### Windows
 
-The Windows edition is an [AutoHotkey v2](https://www.autohotkey.com/) script, [`arrowkeys.ahk`](arrowkeys.ahk). The installer includes AutoHotkey.
+The Windows edition is an [AutoHotkey v2](https://www.autohotkey.com/) script, [`arrowkeys.ahk`](arrowkeys.ahk). The Microsoft Store edition is this script compiled with AutoHotkey, so it needs nothing else installed.
 
 The script maps Caps Lock to **Alt** (`CapsLock::Alt`), so the physical Alt key also triggers the shortcuts. A single Caps Lock tap sends an Alt press and release, which can open an app's menu. Plain letters type normally when Caps Lock and Alt are released. Adding Ctrl or Shift does not select text.
 
@@ -176,13 +170,12 @@ To reload after editing, right-click the tray icon and choose **Reload Script**.
 
 ### Verify a download
 
-The [release workflow](.github/workflows/build.yml) builds the installers from the tagged source, tests installation on Windows and macOS, and scans the downloads with ClamAV. Each release links to its scan log and includes **SHA256SUMS.txt**. A clean scan means the scanner found no known threats in those files at the time of the scan.
+The [release workflow](.github/workflows/build.yml) builds the Mac package from the tagged source, tests installation, and scans it with ClamAV. Each release links to its scan log and includes **SHA256SUMS.txt**. A clean scan means the scanner found no known threats in those files at the time of the scan.
 
-You can check that a download matches GitHub's signed build record with the [GitHub CLI](https://cli.github.com/):
+You can check that the download matches GitHub's signed build record with the [GitHub CLI](https://cli.github.com/):
 
 ```shell
 gh attestation verify ArrowKeys-macOS.pkg --repo nauroman/arrowkeys
-gh attestation verify ArrowKeys-Windows-Setup.exe --repo nauroman/arrowkeys
 ```
 
 </details>
