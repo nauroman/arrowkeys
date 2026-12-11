@@ -10,7 +10,6 @@ Use the four values assigned to this app under **Partner Center → Product iden
 The unsigned submission package and 300 × 300 listing logo are written to
 `dist/store`. Without a Windows PC, run the **Build the Microsoft Store package** workflow on GitHub
 with the same four values; it uploads `dist/store` as the `store-submission` artifact. CI uses a separate identity and signs only its disposable test build.
-Tag a Windows-only release as `windows-vX.Y.Z` to publish the verified standalone Windows installer on GitHub.
 
 ## Store description
 
@@ -22,7 +21,7 @@ Arrow Keys has no window. It lives in the system tray: click its icon to see all
 
 The Windows edition works offline and includes the AutoHotkey runtime.
 
-Arrow Keys is open source. Review the code at https://github.com/nauroman/arrowkeys. You can also download the standalone Windows installer and verify its SHA-256 checksum at https://github.com/nauroman/arrowkeys/releases.
+Arrow Keys is open source. Review the code at https://github.com/nauroman/arrowkeys.
 
 ## Screenshot
 
