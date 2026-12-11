@@ -2,11 +2,11 @@
 
 ## macOS
 
-ArrowKeys works offline. It does not record what you type, collect personal data, send analytics or use tracking services.
+ArrowKeys does not record what you type, collect personal data, send analytics or use tracking services. The Mac App Store edition works offline.
 
 The Mac App Store edition registers eight shortcuts with macOS. When you allow cursor control, the app sends the corresponding navigation keys to the foreground app. It keeps each keyboard’s previous modifier assignments in the app’s local preferences until it restores them. This lets it recover an assignment the next time it starts after an interrupted session.
 
-The edition distributed directly on GitHub uses Accessibility permission to recognize the shortcuts locally. Like the Mac App Store edition, it keeps each keyboard’s previous modifier assignments in its local preferences until it restores them, so it can recover them after an interrupted session.
+The edition distributed directly on GitHub uses Accessibility permission to recognize the shortcuts locally. Once a day, and when you choose Check for Updates…, it downloads the list of versions from the project's newest GitHub release, and downloads a newer version if there is one. It sends nothing else. Like the Mac App Store edition, it keeps each keyboard’s previous modifier assignments in its local preferences until it restores them, so it can recover them after an interrupted session.
 
 Both editions save setup and login preferences on your Mac so they remember your choices.
 
