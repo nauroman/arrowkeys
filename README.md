@@ -93,7 +93,7 @@ The Mac download needs macOS 13 or newer and works on Apple silicon and Intel Ma
 
 Choose **Open Accessibility Settings** and turn on the switch next to **ArrowKeys**. The ArrowKeys window closes by itself as soon as access is on.
 
-**3. Check the menu bar.** ArrowKeys lives in the menu bar at the top of the screen. It has no window or Dock icon. Click its four-arrow icon to see its menu:
+**3. Check the menu bar.** ArrowKeys lives in the menu bar at the top of the screen. It has no window or Dock icon. Click its keycap icon to see its menu:
 
 <img src="docs/images/mac-menu.webp" width="300" alt="ArrowKeys menu: Navigation active, Accessibility Settings…, Open at Login (checked), Quit ArrowKeys">
 
@@ -118,7 +118,7 @@ After installation, open any text, hold **Caps Lock** and press **J**. To remove
 
 <details><summary><b>The cursor doesn't move. What should I check?</b></summary>
 
-On a Mac, click the four-arrow icon in the menu bar. If the menu does not say **Navigation active**, choose the item at the top and follow the steps. Some apps, games and windows running as administrator on Windows may ignore simulated keys.
+On a Mac, click the ArrowKeys keycap in the menu bar. If the menu does not say **Navigation active**, choose the item at the top and follow the steps. Some apps, games and windows running as administrator on Windows may ignore simulated keys.
 
 </details>
 <details><summary><b>The Accessibility switch is on, but ArrowKeys still asks for access.</b></summary>
