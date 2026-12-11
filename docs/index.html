@@ -102,7 +102,6 @@
   .choice > span { font-size: 14px; color: var(--on-carbon-muted); }
   .choice.mine > span { color: var(--on-carbon); }
   .choice .row { display: flex; flex-wrap: wrap; gap: var(--s-12); }
-  .other-link { font-size: 14px; color: var(--on-carbon-muted); }
 
   /* The product: a text field and the keys that drive it */
   .device { border: 1px solid var(--carbon-line); background: #17161c; min-width: 0; }
@@ -159,28 +158,17 @@
   .cell p { font-size: 14px; color: var(--muted); }
   .footnote { margin-top: var(--s-32); max-width: 44em; color: var(--muted); }
 
-  /* Install: stores first, downloads as the backup */
+  /* Install */
   .stores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
   @media (max-width: 820px) { .stores { grid-template-columns: minmax(0, 1fr); } }
   .store { display: grid; gap: var(--s-16); align-content: start; padding: var(--s-32) var(--s-32) var(--s-32) 0; border-bottom: 1px solid var(--hairline); min-width: 0; }
   .stores .store + .store { padding-left: var(--s-32); border-left: 1px solid var(--hairline); }
   @media (max-width: 820px) { .stores .store + .store { padding-left: 0; border-left: 0; } }
   .store h3 { font-size: 32px; display: flex; align-items: baseline; gap: var(--s-12); flex-wrap: wrap; }
-  .store h3 em { font-style: normal; font-size: 14px; letter-spacing: 0; color: var(--orange-edge); }
-  :root:not([data-theme="light"]) .store h3 em { color: var(--orange); }
-  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .store h3 em { color: var(--orange-edge); } }
   .store dl { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px var(--s-16); font-size: 15px; }
   .store dt { color: var(--muted); }
   .store dd { margin: 0; }
   .store .row { display: flex; flex-wrap: wrap; gap: var(--s-12); margin-top: var(--s-8, 8px); }
-  .backup { margin-top: var(--s-48); }
-  .backup h3 { font-size: 22px; font-weight: 400; margin-bottom: var(--s-16); }
-  .backup-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--hairline); }
-  @media (max-width: 820px) { .backup-list { grid-template-columns: minmax(0, 1fr); } }
-  .backup-list div { padding: var(--s-16) var(--s-24) var(--s-16) 0; border-bottom: 1px solid var(--hairline); display: grid; gap: 6px; }
-  .backup-list b { font-weight: 500; }
-  .backup-list p { font-size: 14px; color: var(--muted); }
-
   /* Setup steps */
   .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
   @media (max-width: 900px) { .steps { grid-template-columns: minmax(0, 1fr); } }
@@ -283,7 +271,7 @@
             </div>
           </div>
         </div>
-        <p class="proof">Free and open source. No account. The Mac download is signed and notarized by Apple. <a href="#install" class="other-link">Other ways to install</a></p>
+        <p class="proof">Free and open source. No account. The Mac download is signed and notarized by Apple.</p>
       </div>
 
       <div class="device" aria-label="Try ArrowKeys">
@@ -340,8 +328,8 @@
   <section id="install">
     <div class="wrap">
       <div class="head">
-        <h2>Install from your app store</h2>
-        <p>The store keeps ArrowKeys updated, and Apple or Microsoft reviews every version before it reaches you.</p>
+        <h2>Install</h2>
+        <p>On Windows, the Microsoft Store keeps ArrowKeys updated. On a Mac, the signed download updates itself.</p>
       </div>
       <div class="stores" id="stores">
         <div class="store" data-os="windows">
@@ -362,14 +350,6 @@
           <div class="row">
             <a class="btn" href="https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-macOS.pkg">Download for Mac</a>
           </div>
-        </div>
-      </div>
-      <div class="backup" id="other-ways">
-        <h3>Other ways to install</h3>
-        <div class="backup-list">
-          <div><b><a href="https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-macOS.pkg">Mac installer</a></b><p>For macOS 13 or newer. About 1 MB.</p></div>
-          <div><b><a href="https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-Windows-Setup.exe">Windows installer</a></b><p>For computers without the Microsoft Store. It has no publisher signature, so Windows may say "Windows protected your PC": choose More info, then Run anyway.</p></div>
-          <div><b><a href="https://github.com/nauroman/arrowkeys#more-details">From source</a></b><p>Run the AutoHotkey script on Windows, or check a release against its GitHub build record.</p></div>
         </div>
       </div>
     </div>
@@ -400,7 +380,7 @@
       <div class="head"><h2>Questions</h2></div>
       <div class="faq">
         <details><summary>Is it safe to give ArrowKeys Accessibility access?</summary>
-          <p>macOS asks for this permission for any app that presses keys for you. ArrowKeys only reacts to its eight shortcuts. It does not record what you type, collect data or connect to the internet. The source code is public, and every release is built on GitHub from that code, tested and scanned for viruses. <a href="https://github.com/nauroman/arrowkeys/blob/main/PRIVACY.md">Privacy policy</a></p></details>
+          <p>macOS asks for this permission for any app that presses keys for you. ArrowKeys only reacts to its eight shortcuts. It does not record what you type or collect data. The Mac download goes online only to check GitHub for its own updates. The source code is public, and every release is built on GitHub from that code, tested and scanned for viruses. <a href="https://github.com/nauroman/arrowkeys/blob/main/PRIVACY.md">Privacy policy</a></p></details>
         <details><summary>Can I still type capital letters?</summary>
           <p>Yes, with Shift. Only the Caps Lock toggle is off while ArrowKeys runs. Quit ArrowKeys and Caps Lock works as before.</p></details>
         <details><summary>Does it work with my keyboard?</summary>
