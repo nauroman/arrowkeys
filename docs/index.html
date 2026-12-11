@@ -68,14 +68,10 @@
   .btn.line { background: transparent; color: var(--ink); }
   .btn.line:hover { background: var(--ink); color: var(--canvas); }
   .btn small { font-weight: 400; opacity: .75; }
-  .btn.soon { border-style: dashed; background: transparent; color: var(--muted); border-color: var(--muted); cursor: default; }
-  .btn.soon:hover { color: var(--muted); }
   .on-carbon .btn { border-color: var(--on-carbon); background: var(--on-carbon); color: var(--carbon); }
   .on-carbon .btn:hover { background: transparent; color: var(--on-carbon); }
-  .on-carbon .btn.soon { background: transparent; color: var(--on-carbon-muted); border-color: var(--on-carbon-muted); }
   .on-carbon .btn.line { background: transparent; color: var(--on-carbon); border-color: var(--on-carbon); }
   .on-carbon .btn.line:hover { background: var(--on-carbon); color: var(--carbon); }
-  .on-carbon .btn.soon:hover { color: var(--on-carbon-muted); }
 
   /* Header */
   .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--canvas); border-bottom: 1px solid var(--hairline); }
@@ -281,9 +277,8 @@
           <div class="choice" data-os="mac">
             <span>Mac</span>
             <div class="row">
-              <!-- MAC_APP_STORE: once Apple approves the app, replace this span with
+              <!-- MAC_APP_STORE: once Apple approves the app, add here and in #stores and #closing-install:
                    <a class="btn" href="https://apps.apple.com/app/id6838540656">Download on the Mac App Store</a> -->
-              <span class="btn soon" aria-label="Mac App Store, coming soon">Mac App Store <small>coming soon</small></span>
               <a class="btn" href="https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-macOS.pkg">Download for Mac</a>
             </div>
           </div>
@@ -359,14 +354,12 @@
           <div class="row"><a class="btn" href="https://apps.microsoft.com/detail/9NTNKTVCJ1J1">Get it from Microsoft Store</a></div>
         </div>
         <div class="store" data-os="mac">
-          <h3>Mac <em>Mac App Store version in review</em></h3>
+          <h3>Mac</h3>
           <dl>
-            <dt>Store</dt><dd>Mac App Store, coming soon</dd>
-            <dt>Now</dt><dd>Signed download, checked by Apple</dd>
+            <dt>From</dt><dd>Signed download, checked by Apple</dd>
             <dt>Needs</dt><dd>macOS 13 or newer, Apple silicon or Intel</dd>
           </dl>
           <div class="row">
-            <span class="btn soon">Mac App Store <small>coming soon</small></span>
             <a class="btn" href="https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-macOS.pkg">Download for Mac</a>
           </div>
         </div>
@@ -374,7 +367,7 @@
       <div class="backup" id="other-ways">
         <h3>Other ways to install</h3>
         <div class="backup-list">
-          <div><b><a href="https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-macOS.pkg">Mac installer</a></b><p>For macOS 13 or newer, including Macs the store version doesn't support. About 1 MB.</p></div>
+          <div><b><a href="https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-macOS.pkg">Mac installer</a></b><p>For macOS 13 or newer. About 1 MB.</p></div>
           <div><b><a href="https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-Windows-Setup.exe">Windows installer</a></b><p>For computers without the Microsoft Store. It has no publisher signature, so Windows may say "Windows protected your PC": choose More info, then Run anyway.</p></div>
           <div><b><a href="https://github.com/nauroman/arrowkeys#more-details">From source</a></b><p>Run the AutoHotkey script on Windows, or check a release against its GitHub build record.</p></div>
         </div>
@@ -444,7 +437,6 @@
         <div class="choice" data-os="mac">
           <span>Mac</span>
           <div class="row">
-            <span class="btn soon">Mac App Store <small>coming soon</small></span>
             <a class="btn" href="https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-macOS.pkg">Download for Mac</a>
           </div>
         </div>
