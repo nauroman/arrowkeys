@@ -10,7 +10,6 @@ Free for <b>Windows</b> and <b>Mac</b>.</p>
 
 <p align="center">
   <a href="https://apps.microsoft.com/detail/9NTNKTVCJ1J1"><img alt="Get it from Microsoft Store" src="https://img.shields.io/badge/Get_it_from-Microsoft_Store-111111?style=for-the-badge&labelColor=111111"></a>
-  <img alt="Mac App Store: coming soon" src="https://img.shields.io/badge/Mac_App_Store-coming_soon-8a8d91?style=for-the-badge&labelColor=8a8d91">
   <a href="https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-macOS.pkg"><img alt="Download for Mac: signed by Apple" src="https://img.shields.io/badge/Download_for_Mac-signed_by_Apple-e0611c?style=for-the-badge&labelColor=111111"></a>
 </p>
 
@@ -70,18 +69,15 @@ Holding a key repeats it, just like a real arrow key.
 
 <p>
   <a href="https://apps.microsoft.com/detail/9NTNKTVCJ1J1"><img alt="Get it from Microsoft Store" src="https://img.shields.io/badge/Get_it_from-Microsoft_Store-111111?style=for-the-badge&labelColor=111111"></a>
-  <img alt="Mac App Store: coming soon" src="https://img.shields.io/badge/Mac_App_Store-coming_soon-8a8d91?style=for-the-badge&labelColor=8a8d91">
   <a href="https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-macOS.pkg"><img alt="Download for Mac: signed by Apple" src="https://img.shields.io/badge/Download_for_Mac-signed_by_Apple-e0611c?style=for-the-badge&labelColor=111111"></a>
 </p>
 
-The usual way is your computer's app store. It keeps ArrowKeys updated, and Apple or Microsoft reviews every version first.
+On Windows, the usual way is the Microsoft Store. It keeps ArrowKeys updated, and Microsoft reviews every version first. On a Mac, use the signed download. It updates itself.
 
-| | From the store | Other way |
+| | Usual way | Other way |
 | --- | --- | --- |
 | **Windows** | [Arrow Keys in the Microsoft Store](https://apps.microsoft.com/detail/9NTNKTVCJ1J1) | [ArrowKeys-Windows-Setup.exe](https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-Windows-Setup.exe), for computers without the Microsoft Store |
-| **Mac** | Coming soon: Apple is reviewing ArrowKeys for the Mac App Store | [ArrowKeys-macOS.pkg](https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-macOS.pkg), signed and notarized, for macOS 13 or newer |
-
-Until the Mac App Store version is out, the Mac download is the way to install on a Mac.
+| **Mac** | [ArrowKeys-macOS.pkg](https://github.com/nauroman/arrowkeys/releases/latest/download/ArrowKeys-macOS.pkg), signed and notarized, for macOS 13 or newer | [Build from source](#more-details) |
 
 ## Set up the Mac download
 
