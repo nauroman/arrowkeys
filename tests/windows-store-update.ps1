@@ -30,6 +30,8 @@ public static class Restart {
 }
 '@
 
+. "$PSScriptRoot\windows-start-store.ps1"
+
 function Wait-ArrowKeys([string]$Folder) {
     for ($i = 0; $i -lt 120; $i++) {
         $found = Get-Process ArrowKeys -ErrorAction SilentlyContinue |
@@ -42,9 +44,7 @@ function Wait-ArrowKeys([string]$Folder) {
 Add-AppxPackage -Path $old
 $app = Get-AppxPackage -Name ArrowKeys.CI
 try {
-    Start-Process explorer.exe -ArgumentList ("shell:AppsFolder\{0}!ArrowKeys" -f $app.PackageFamilyName)
-    $proc = Wait-ArrowKeys $app.InstallLocation
-    if (!$proc) { throw 'Arrow Keys 1.1.2.0 did not start' }
+    $proc = Start-StoreApp $app
     Start-Sleep -Seconds 2
     # 1 + 2 + 8: restart after an update, not after a crash, a hang or a reboot.
     $flags = [Restart]::Flags([uint32]$proc.Id)

@@ -9,6 +9,7 @@ $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=ArrowKeys.C
 $public = Join-Path $env:RUNNER_TEMP 'ArrowKeys.CI.cer'
 Export-Certificate -Cert $cert -FilePath $public | Out-Null
 Import-Certificate -FilePath $public -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+. "$PSScriptRoot\windows-start-store.ps1"
 $sdk = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
 $sign = Get-ChildItem $sdk -Directory | Where-Object Name -match '^10\.' | Sort-Object { [version]$_.Name } -Descending |
     ForEach-Object { Join-Path $_.FullName 'x64\signtool.exe' } | Where-Object { Test-Path $_ } | Select-Object -First 1
@@ -23,13 +24,7 @@ if (!$app) { throw 'Package registration failed' }
 $appModel = 'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData'
 $startupTask = Join-Path $appModel "$($app.PackageFamilyName)\ArrowKeysStartup"
 try {
-    Start-Process explorer.exe -ArgumentList ("shell:AppsFolder\{0}!ArrowKeys" -f $app.PackageFamilyName)
-    for ($i = 0; $i -lt 60; $i++) {
-        $proc = Get-Process ArrowKeys -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($proc) { break }
-        Start-Sleep -Milliseconds 500
-    }
-    if (!$proc -or $proc.Path -ne (Join-Path $app.InstallLocation 'ArrowKeys.exe')) { throw 'Packaged app did not start' }
+    $proc = Start-StoreApp $app
     Add-Type -AssemblyName System.Drawing
     Add-Type -TypeDefinition @'
 using System;

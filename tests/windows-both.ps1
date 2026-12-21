@@ -9,6 +9,7 @@ if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hoste
 }
 $probePath = Join-Path $env:RUNNER_TEMP 'ArrowKeys-cursor-probe.exe'
 $package = (Get-ChildItem (Resolve-Path 'dist/store') -Filter 'ArrowKeys.CI_*.msix').FullName
+. "$PSScriptRoot\windows-start-store.ps1"
 $dir = Join-Path $env:LOCALAPPDATA 'Programs\ArrowKeys'
 $runtime = Join-Path $dir 'ArrowKeys.exe'
 
@@ -34,7 +35,7 @@ if (!(Get-Process ArrowKeys | Where-Object Path -eq $runtime)) { throw 'The stan
 Add-AppxPackage -Path $package
 $app = Get-AppxPackage -Name ArrowKeys.CI
 try {
-    Start-Process explorer.exe -ArgumentList ("shell:AppsFolder\{0}!ArrowKeys" -f $app.PackageFamilyName)
+    [void](Start-StoreApp $app)
     Test-OnlyCopy (Join-Path $app.InstallLocation 'ArrowKeys.exe') 'store-started-last'
     Start-Process $runtime -ArgumentList ('"{0}"' -f (Join-Path $dir 'arrowkeys.ahk'))
     Test-OnlyCopy $runtime 'standalone-started-last'
