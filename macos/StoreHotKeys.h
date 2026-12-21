@@ -22,6 +22,8 @@
     _target = 0;
 }
 
+// The arrow goes where the keyboard is, as a key press does. That is not always the active app: Spotlight
+// and other launchers take the keyboard while the app behind them stays active.
 - (BOOL)sendArrow {
     NSRunningApplication *front = NSWorkspace.sharedWorkspace.frontmostApplication;
     if (!_heldID || _target <= 0 || _target == getpid() || front.processIdentifier != _target ||
@@ -32,8 +34,8 @@
     if (down && up) {
         setNavigationArrow(down, binding, 0);
         setNavigationArrow(up, binding, 0);
-        CGEventPostToPid(_target, down);
-        CGEventPostToPid(_target, up);
+        CGEventPost(kCGSessionEventTap, down);
+        CGEventPost(kCGSessionEventTap, up);
     }
     BOOL sent = down && up;
     if (down) CFRelease(down);
