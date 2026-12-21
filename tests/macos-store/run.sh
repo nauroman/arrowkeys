@@ -134,6 +134,12 @@ for target in com.apple.TextEdit com.apple.Safari com.apple.ScriptEditor2; do
     echo "Measured cursor positions in $target with registered Option shortcuts"
     "$kit/StoreChecks" --compare-editors "$stage/$target-reference.result" "$stage/$target-shortcuts.result" "$editor_fixture"
 done
+# A launcher's panel has the keyboard while the app behind it stays active.
+xcrun clang -fobjc-arc -framework Cocoa -framework Carbon -framework ApplicationServices \
+    "$src/PanelChecks.m" -o "$stage/PanelChecks"
+open -b com.apple.TextEdit "$stage/TextEdit.txt"
+"$stage/PanelChecks" com.apple.TextEdit
+echo 'Shortcuts moved the cursor in a panel over another app.'
 log="$stage/live-removal.log"
 # The observer reads the system's actual per-device values from outside the test bundle.
 "$kit/StoreChecks" --keyboard-state > "$stage/before-live.json" || true
