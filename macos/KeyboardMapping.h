@@ -7,12 +7,25 @@
 #import <IOKit/hidsystem/IOHIDParameter.h>
 #include <sys/sysctl.h>
 
+static NSString *const reclaimTitle = @"Use Caps Lock for Navigation Again";
+
 @interface KeyboardMapping : NSObject
 - (instancetype)initWithRecoveryDefaults:(NSUserDefaults *)defaults;
 @property(nonatomic, readonly) NSUInteger connectedKeyboards;
+// Keyboards that refused the assignment. The others keep theirs.
+@property(nonatomic, readonly) NSUInteger refusedKeyboards;
+// Keyboards whose Caps Lock somebody assigned to something else while the app runs. Their choice
+// stays until the user asks for Caps Lock back.
+@property(nonatomic, readonly) NSUInteger changedKeyboards;
+// The menu's first line after a successful refresh. With reclaimTitle, choosing it calls reclaim.
+@property(nonatomic, readonly) NSString *status;
+// Assigns Caps Lock on every keyboard that still needs it. NO when none could be assigned.
 - (BOOL)refresh;
+- (BOOL)reclaim;
 - (BOOL)restore;
 - (BOOL)updateKeyboard:(id)registryID current:(NSArray *)current restoring:(BOOL)restoring
+                 write:(BOOL (^)(NSArray *))write;
+- (BOOL)updateKeyboard:(id)registryID read:(NSArray *(^)(void))read restoring:(BOOL)restoring
                  write:(BOOL (^)(NSArray *))write;
 @end
 
@@ -32,6 +45,7 @@ static void turnOffCapsLock(void) {
 
 @implementation KeyboardMapping {
     NSMutableDictionary *_snapshots;
+    NSMutableSet *_changed;
     NSUserDefaults *_defaults;
     NSString *_bootID;
 }
@@ -45,6 +59,7 @@ static const uint64_t caps = 0x700000039, option = 0x7000000e2;
 - (instancetype)initWithRecoveryDefaults:(NSUserDefaults *)defaults {
     if ((self = [super init])) {
         _snapshots = [NSMutableDictionary new];
+        _changed = [NSMutableSet new];
         if (defaults) {
             // IORegistry IDs and UserKeyMapping belong to one boot.
             char uuid[64] = {};
@@ -62,6 +77,7 @@ static const uint64_t caps = 0x700000039, option = 0x7000000e2;
     }
     return self;
 }
+- (NSUInteger)changedKeyboards { return _changed.count; }
 - (void)saveSnapshots {
     if (!_defaults) return;
     NSMutableDictionary *devices = [NSMutableDictionary new];
@@ -79,11 +95,11 @@ static const uint64_t caps = 0x700000039, option = 0x7000000e2;
     current = current ?: @[];
     NSDictionary *desired = @{sourceKey:@(caps), destinationKey:@(option)};
     id snapshot = _snapshots[registryID];
+    [_changed removeObject:registryID];
     if (restoring && (!snapshot || snapshot == NSNull.null)) {
         [_snapshots removeObjectForKey:registryID];
         return YES;
     }
-    if (!restoring && snapshot) return YES; // Respect edits made while the app runs.
     NSMutableArray *others = [NSMutableArray new], *capsEntries = [NSMutableArray new];
     for (id entry in current) {
         if ([entry isKindOfClass:NSDictionary.class] && [entry[sourceKey] isEqual:@(caps)])
@@ -92,6 +108,13 @@ static const uint64_t caps = 0x700000039, option = 0x7000000e2;
             [others addObject:entry];
     }
     BOOL configured = [capsEntries isEqual:@[desired]];
+    // An assignment made by somebody else, which this copy only relied on, can go away: another
+    // ArrowKeys quits and restores the keyboard. Then assign Caps Lock here.
+    BOOL released = snapshot == NSNull.null && !capsEntries.count;
+    if (!restoring && snapshot && !released) {
+        if (!configured) [_changed addObject:registryID]; // Respect edits made while the app runs.
+        return YES;
+    }
     if (restoring) {
         if (configured) {
             [others addObjectsFromArray:snapshot[@"caps"]];
@@ -108,6 +131,13 @@ static const uint64_t caps = 0x700000039, option = 0x7000000e2;
     [self saveSnapshots];
     return write(others);
 }
+// A keyboard that refuses the assignment goes back to how it was, on its own.
+- (BOOL)updateKeyboard:(id)registryID read:(NSArray *(^)(void))read restoring:(BOOL)restoring
+                 write:(BOOL (^)(NSArray *))write {
+    if ([self updateKeyboard:registryID current:read() restoring:restoring write:write]) return YES;
+    if (!restoring) [self updateKeyboard:registryID current:read() restoring:YES write:write];
+    return NO;
+}
 - (BOOL)update:(BOOL)restoring {
     // A client lists only the services present when it was created, so use a new one each time
     // to include keyboards connected later.
@@ -120,7 +150,7 @@ static const uint64_t caps = 0x700000039, option = 0x7000000e2;
 - (BOOL)update:(BOOL)restoring client:(IOHIDEventSystemClientRef)client {
     NSArray *services = CFBridgingRelease(IOHIDEventSystemClientCopyServices(client));
     if (!services) return NO;
-    BOOL success = YES;
+    NSUInteger refused = 0;
     __block BOOL applied = NO;
     NSMutableSet *connected = [NSMutableSet new];
     for (id item in services) {
@@ -129,27 +159,35 @@ static const uint64_t caps = 0x700000039, option = 0x7000000e2;
         id registryID = (__bridge id)IOHIDServiceClientGetRegistryID(service);
         if (!registryID) continue;
         [connected addObject:registryID];
-        NSArray *current = CFBridgingRelease(IOHIDServiceClientCopyProperty(service, CFSTR("UserKeyMapping")));
-        BOOL updated = [self updateKeyboard:registryID current:current restoring:restoring write:^BOOL(NSArray *mapping) {
+        NSArray *(^read)(void) = ^NSArray *{
+            return CFBridgingRelease(IOHIDServiceClientCopyProperty(service, CFSTR("UserKeyMapping")));
+        };
+        BOOL updated = [self updateKeyboard:registryID read:read restoring:restoring write:^BOOL(NSArray *mapping) {
             if (!IOHIDServiceClientSetProperty(service, CFSTR("UserKeyMapping"), (__bridge CFArrayRef)mapping))
                 return NO;
-            NSArray *actual = CFBridgingRelease(IOHIDServiceClientCopyProperty(service, CFSTR("UserKeyMapping")));
-            BOOL written = [(actual ?: @[]) isEqual:mapping];
+            BOOL written = [(read() ?: @[]) isEqual:mapping];
             if (written && !restoring) applied = YES;
             return written;
         }];
-        if (!updated) success = NO;
+        if (!updated) ++refused;
     }
     if (applied) turnOffCapsLock();
     _connectedKeyboards = connected.count;
+    _refusedKeyboards = restoring ? 0 : refused;
     // A disconnected device loses its temporary mapping. Its new service has a new ID.
     // Keep the recovery record if the service list is temporarily empty.
     for (id key in _snapshots.allKeys) if (connected.count && ![connected containsObject:key]) {
         [_snapshots removeObjectForKey:key];
+        [_changed removeObject:key];
         [self saveSnapshots];
     }
-    return success && (restoring || connected.count != 0);
+    return restoring ? !refused : connected.count > refused;
 }
+- (NSString *)status {
+    if (self.changedKeyboards) return reclaimTitle;
+    return self.refusedKeyboards ? @"Navigation active, but not on every keyboard" : @"Navigation active";
+}
+- (BOOL)reclaim { [self restore]; return [self refresh]; }
 - (BOOL)refresh { return [self update:NO]; }
 - (BOOL)restore { return !_snapshots.count || [self update:YES]; }
 @end

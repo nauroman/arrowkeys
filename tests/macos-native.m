@@ -86,6 +86,18 @@ static void testKeyboardRestoration(void) {
     assert([mapping updateKeyboard:@1 current:current restoring:NO write:write]);
     assert([mapping updateKeyboard:@1 current:@[newOther] restoring:NO write:neverWrite]);
     assert([mapping updateKeyboard:@1 current:@[newOther] restoring:YES write:neverWrite]);
+    assert(mapping.changedKeyboards == 0);
+    // The menu tells about such a change, and choosing its first line takes Caps Lock back.
+    assert([mapping updateKeyboard:@4 current:@[] restoring:NO write:write]);
+    assert([mapping.status isEqual:@"Navigation active"]);
+    assert([mapping updateKeyboard:@4 current:@[capsToControl] restoring:NO write:neverWrite]);
+    assert(mapping.changedKeyboards == 1 && [mapping.status isEqual:reclaimTitle]);
+    assert([mapping updateKeyboard:@4 current:@[capsToControl] restoring:YES write:neverWrite]);
+    assert(mapping.changedKeyboards == 0);
+    assert([mapping updateKeyboard:@4 current:@[capsToControl] restoring:NO write:write]);
+    assert(([current isEqual:@[capsToOption]]));
+    assert([mapping updateKeyboard:@4 current:current restoring:YES write:write]);
+    assert(([current isEqual:@[capsToControl]]));
     // A second keyboard already configured by its owner is never claimed.
     assert([mapping updateKeyboard:@2 current:@[capsToOption] restoring:NO write:neverWrite]);
     assert([mapping updateKeyboard:@2 current:@[capsToOption] restoring:YES write:neverWrite]);
@@ -94,6 +106,44 @@ static void testKeyboardRestoration(void) {
     assert([mapping updateKeyboard:@3 current:current restoring:YES write:write]);
     assert(current.count == 0);
     puts("Restored original Caps Lock assignments and preserved independent keyboard edits.");
+}
+
+// Two users of one Mac, or the GitHub and App Store editions, each run a copy.
+static void testTwoCopies(void) {
+    KeyboardMapping *first = [KeyboardMapping new], *second = [KeyboardMapping new];
+    __block NSArray *current = @[];
+    BOOL (^write)(NSArray *) = ^BOOL(NSArray *value) { current = [value copy]; return YES; };
+    assert([first updateKeyboard:@1 current:current restoring:NO write:write]);
+    NSArray *assigned = current;
+    assert([second updateKeyboard:@1 current:current restoring:NO write:^BOOL(NSArray *unused) { abort(); }]);
+    // The first quits and restores the keyboard. The second takes over at its next check.
+    assert([first updateKeyboard:@1 current:current restoring:YES write:write] && current.count == 0);
+    assert([second updateKeyboard:@1 current:current restoring:NO write:write]);
+    assert([current isEqual:assigned] && second.changedKeyboards == 0);
+    assert([second updateKeyboard:@1 current:current restoring:YES write:write] && current.count == 0);
+    puts("The remaining copy of two took over Caps Lock when the other one restored it.");
+}
+
+static void testRefusingKeyboard(void) {
+    KeyboardMapping *mapping = [KeyboardMapping new];
+    __block NSArray *good = @[], *bad = @[];
+    BOOL (^accept)(NSArray *) = ^BOOL(NSArray *value) { good = [value copy]; return YES; };
+    BOOL (^refuse)(NSArray *) = ^BOOL(NSArray *unused) { return NO; };
+    for (int check = 0; check < 3; ++check) {
+        assert([mapping updateKeyboard:@1 read:^{ return good; } restoring:NO write:accept]);
+        assert(![mapping updateKeyboard:@2 read:^{ return bad; } restoring:NO write:refuse]);
+        assert(good.count == 1 && bad.count == 0);
+    }
+    assert([mapping updateKeyboard:@1 read:^{ return good; } restoring:YES write:accept] && good.count == 0);
+    puts("A keyboard that refuses the assignment left the others working.");
+}
+
+static void testPauses(void) {
+    assert(!pauseReason(YES, NO));
+    assert([pauseReason(YES, YES) isEqual:@"Paused during secure keyboard entry"]);
+    assert([pauseReason(NO, NO) isEqual:@"Paused while another user is active"]);
+    assert([pauseReason(NO, YES) isEqual:@"Paused while another user is active"]);
+    puts("Caps Lock pauses for another user's session and for password fields.");
 }
 
 static NSEvent *sendKey(CGKeyCode key, CGEventType type, CGEventFlags flags, bool repeat) {
@@ -111,6 +161,9 @@ int main(void) {
         testAccessibilitySetup();
         testStaleAccessibilityEntry();
         testKeyboardRestoration();
+        testTwoCopies();
+        testRefusingKeyboard();
+        testPauses();
         testOpenAtLoginDefault();
         [NSApplication sharedApplication];
         NSImage *icon = menuBarIcon();

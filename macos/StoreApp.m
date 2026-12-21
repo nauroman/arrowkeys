@@ -67,13 +67,18 @@ static NSButton *newLoginCheckbox(void) {
             @"macOS could not apply the Caps Lock assignment" : @"Waiting for a keyboard";
     }
     if (unavailable) [self stopNavigation];
-    NSString *title = unavailable ?: @"Navigation active";
+    NSString *title = unavailable ?: _keyboards.status;
     if (![_status.title isEqual:title]) NSLog(@"Navigation status: %@", title);
     _status.title = title;
     _status.action = ([unavailable isEqual:@"Allow Cursor Control…"] || [unavailable isEqual:@"Set Up ArrowKeys…"]) ?
-        @selector(setup:) : NULL;
+        @selector(setup:) : [title isEqual:reclaimTitle] ? @selector(reclaimCapsLock:) : NULL;
     _setupItem.hidden = canPost && [NSUserDefaults.standardUserDefaults boolForKey:@"CompletedSetup"] &&
                         [NSUserDefaults.standardUserDefaults boolForKey:loginChoiceRecorded];
+}
+
+- (void)reclaimCapsLock:(id)sender {
+    [_keyboards reclaim];
+    [self refresh];
 }
 
 - (void)setup:(id)sender {
