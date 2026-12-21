@@ -48,11 +48,13 @@ KeepCapsLockOff() {
 
 CapsLock::Alt
 
-!j::Send("{Left}")
-!l::Send("{Right}")
-!i::Send("{Up}")
-!k::Send("{Down}")
-!u::Send("{Home}")
-!o::Send("{End}")
-!h::Send("^{Left}")
-!`;::Send("^{Right}")
+; Scan codes name physical keys, so the shortcuts stay in place on every keyboard layout. By letter,
+; the semicolon moves: French layouts have it on the comma key, and Russian ones on Shift+4.
+!sc024::Send("{Left}")   ; J
+!sc026::Send("{Right}")  ; L
+!sc017::Send("{Up}")     ; I
+!sc025::Send("{Down}")   ; K
+!sc016::Send("{Home}")   ; U
+!sc018::Send("{End}")    ; O
+!sc023::Send("^{Left}")  ; H
+!sc027::Send("^{Right}") ; semicolon
