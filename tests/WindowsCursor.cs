@@ -63,6 +63,10 @@ class WindowsCursor : Form
         keybd_event(key, (byte)scan, (up ? 2u : 0u) | (extended ? 1u : 0u), UIntPtr.Zero);
         await Task.Delay(45);
     }
+    // AutoHotkey reads a layout's file the first time it sends a key on it, and holds back Alt until then.
+    // That took 4 to 25 ms on a clean runner and once over 45 ms, longer than the gestures below wait;
+    // from then on Alt follows Caps Lock in under 1 ms. Let that first read happen before measuring.
+    async Task FirstPress() { await Key(Caps, false); await Task.Delay(400); await Key(Caps, true); }
     // Hold the modifier for the whole gesture and tap the key the given number of times.
     async Task<int> Move(byte modifier, byte key, int taps = 1)
     {
@@ -97,6 +101,7 @@ class WindowsCursor : Form
         byte[,] directions = {{74,37,0},{75,40,0},{76,39,0},{73,38,0},
                               {85,36,0},{79,35,0},{72,37,Ctrl},{186,39,Ctrl}};
         var failures = new List<string>();
+        await FirstPress();
         for (int i = 0; i < directions.GetLength(0); i++) {
             byte key = directions[i,0];
             // One tap, then three taps while Caps Lock stays held, the way people move further.
@@ -118,6 +123,7 @@ class WindowsCursor : Form
         // The keys keep their places on other layouts, where the semicolon key types something else.
         foreach (string id in new string[] {"0000040c", "00000419"}) {
             UseLayout(id);
+            await FirstPress();
             for (int i = 0; i < directions.GetLength(0); i++) {
                 int expected = await Move(directions[i,2], directions[i,1]);
                 box.Text = Sample;
