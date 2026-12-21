@@ -91,7 +91,7 @@ Choose **Open Accessibility Settings** and turn on the switch next to **ArrowKey
 
 **3. Check the menu bar.** ArrowKeys lives in the menu bar at the top of the screen. It has no window or Dock icon. Click its keycap icon to see its menu:
 
-<img src="docs/images/mac-menu.webp" width="300" alt="ArrowKeys menu: Navigation active, Accessibility Settings…, Open at Login (checked), Quit ArrowKeys">
+<img src="docs/images/mac-menu.webp" width="300" alt="ArrowKeys menu: Navigation active, Accessibility Settings…, Open at Login (checked), Check for Updates…, About ArrowKeys…, Quit ArrowKeys">
 
 **Navigation active** means everything is ready. Open any text, hold **Caps Lock** and press **J**. The cursor moves one letter left.
 
@@ -132,7 +132,7 @@ macOS asks for this permission for any app that presses keys for you. ArrowKeys 
 </details>
 <details><summary><b>Does it work with my keyboard layout?</b></summary>
 
-ArrowKeys uses key positions, not letters. On a Mac, the shortcuts stay on the same physical keys even with a Russian or another layout. On Windows, letter keys depend on the layout, so on a Russian layout **;** may be on a different key.
+Yes. ArrowKeys uses key positions, not letters, so the shortcuts stay on the same physical keys with a Russian or any other layout. Windows versions up to 1.1.8 follow the letters instead, so there **;** may be on a different key.
 
 </details>
 
@@ -144,7 +144,7 @@ ArrowKeys uses key positions, not letters. On a Mac, the shortcuts stay on the s
 
 Caps Lock acts as **Option**, so either physical Option key also works with the shortcuts. Holding a third key such as Shift leaves that combination to the app. A shortcut takes priority over the special character Option would normally type. ArrowKeys reads eight physical key positions through a macOS event tap. Other Option shortcuts, such as switching input sources with Option + Shift, pass through.
 
-If the menu says **Keyboard connection unavailable — retrying**, macOS has granted access and ArrowKeys is reconnecting to the keyboard automatically. If the menu shows **Open at Login (Approval Required…)**, select it to open the macOS Login Items settings.
+If the menu says **Keyboard connection unavailable — retrying**, macOS has granted access and ArrowKeys is reconnecting to the keyboard automatically. Navigation also pauses, and Caps Lock works as usual, while a password field has the keyboard and while another user is active on the Mac. If another program changes what Caps Lock does, the first menu item becomes **Use Caps Lock for Navigation Again**. If the menu shows **Open at Login (Approval Required…)**, select it to open the macOS Login Items settings.
 
 Quitting ArrowKeys, or moving the running app to the Trash, restores the previous Caps Lock assignment on each keyboard it changed. If you set Caps Lock to Option by hand for an older version, choose **Caps Lock** for that key in **System Settings → Keyboard → Keyboard Shortcuts… → Modifier Keys**. Switching from the old Karabiner-Elements edition? Remove its ArrowKeys rule in **Complex Modifications** so the shortcuts are not handled twice.
 
@@ -158,7 +158,7 @@ The Windows edition is an [AutoHotkey v2](https://www.autohotkey.com/) script, [
 
 The script maps Caps Lock to **Alt** (`CapsLock::Alt`), so the physical Alt key also triggers the shortcuts. A single Caps Lock tap sends an Alt press and release, which can open an app's menu. Plain letters type normally when Caps Lock and Alt are released. Adding Ctrl or Shift does not select text.
 
-The Caps Lock toggle is kept off with `SetCapsLockState "AlwaysOff"`. A check every 250 ms also switches it off if another program turns it on. This is a recovery measure, not a guarantee against every input fault. The script was checked with synthetic input across 44 navigation scenarios and three forced-toggle scenarios. These checks do not cover physical hardware faults.
+The Caps Lock toggle is kept off with `SetCapsLockState "AlwaysOff"`. A check every 250 ms also switches it off if another program turns it on. This is a recovery measure, not a guarantee against every input fault. Every change is checked with synthetic input: 48 cursor movements, with single and repeated presses and with French and Russian layouts. These checks do not cover physical hardware faults.
 
 **Run from source:**
 1. Install [AutoHotkey v2](https://www.autohotkey.com/) (v2.0 or a later v2 release; v1 is incompatible).

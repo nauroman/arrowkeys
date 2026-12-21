@@ -18,9 +18,9 @@ if [[ ! -d "$sparkle/Sparkle.framework" ]]; then
   tar -xJf "$sparkle.tar.xz" -C "$sparkle"
   rm "$sparkle.tar.xz"
 fi
-# Where installed apps read the list of versions: the newest release, which is always the newest
-# Mac release (Windows releases are never marked latest). The public half of the update key; the
-# private half signs each update and is the SPARKLE_ED_KEY secret of the mac-release environment.
+# Where installed apps read the list of versions: the newest release. Only the Mac edition has
+# releases here. The public half of the update key; the private half signs each update and is the
+# SPARKLE_ED_KEY secret of the mac-release environment.
 feed_url=https://github.com/nauroman/arrowkeys/releases/latest/download/appcast.xml
 update_key=mE1/KMeV2aJhhBjCJ+uJRU99w0sQwSkpVbbHY4hfHTQ=
 # macos/Info.plist is the one place that holds the version.
