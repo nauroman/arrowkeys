@@ -466,6 +466,7 @@
   const caps = document.getElementById("caps-key");
   const hintTitle = document.getElementById("hint-title");
   const hintBody = document.getElementById("hint-body");
+  const readout = hintBody.parentElement;
   const actions = {
     j: ["left", "Caps Lock + J moves left"], l: ["right", "Caps Lock + L moves right"],
     i: ["up", "Caps Lock + I moves up"], k: ["down", "Caps Lock + K moves down"],
@@ -538,20 +539,24 @@
     stopTour(); act(b.dataset.k);
   });
 
-  // A short tour plays until the visitor takes over; with reduced motion the field stays still.
+  // A short tour plays once, or until the visitor takes over; with reduced motion the field stays still.
+  // Screen readers hear the visitor's own moves, not the tour's.
   const tour = ["i", "j", "j", "j", "j", "l", "l", "k", "j", "j", "l"];
   let step = 0, timer = null;
+  function endTour() {
+    clearInterval(timer); timer = null; readout.setAttribute("aria-live", "polite");
+  }
   function stopTour() {
-    if (!timer) return;
-    clearInterval(timer); timer = null; doc.classList.remove("idle");
+    if (doc.classList.contains("idle")) doc.classList.remove("idle"); else return;
+    endTour();
     hintBody.textContent = "Your turn. Keep holding Option or Alt and press the keys, or tap them here.";
   }
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    readout.setAttribute("aria-live", "off");
     timer = setInterval(() => {
       if (document.hidden) return;
-      act(tour[step]);
-      step = (step + 1) % tour.length;
-      if (step === 0) { line = 1; col = lines[1].length; goal = col; render(); }
+      act(tour[step++]);
+      if (step === tour.length) endTour();
     }, 950);
   }
 })();
