@@ -20,8 +20,9 @@ trap 'rm -rf "$stage"' EXIT
 app="$stage/ArrowKeys Store.app"
 contents="$app/Contents"
 id=com.nauroman.ArrowKeys.Store
-version=1.0
-build_number=${MAC_STORE_BUILD_NUMBER:-7}
+# App Store Connect accepts each build number once, and a version that is already on sale takes no more builds.
+version=${MAC_STORE_VERSION:-1.0.1}
+build_number=${MAC_STORE_BUILD_NUMBER:-10}
 mkdir -p "$contents/MacOS" "$contents/Resources" "$contents/Helpers"
 cp "$repo/macos/Info.plist" "$contents/Info.plist"
 cp "$repo/assets/ArrowKeys.icns" "$repo/assets/ArrowKeysMenuTemplate.svg" "$repo/LICENSE" "$contents/Resources/"
