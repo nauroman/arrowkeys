@@ -23,7 +23,7 @@ Follow the prompts to move the test copy to Trash and toggle Caps Lock twice in 
 
 ## Create the upload package
 
-Sign in to your developer team in **Xcode → Settings → Apple Accounts** and choose the full Xcode toolchain. Set `MAC_STORE_BUILD_NUMBER` to a new build number. Build the archive in a fresh output directory and open it in Xcode Organizer.
+Sign in to your developer team in **Xcode → Settings → Apple Accounts** and choose the full Xcode toolchain. Set `MAC_STORE_BUILD_NUMBER` to a build number that was never uploaded, and `MAC_STORE_VERSION` when the version changes. Don't pull a waiting version from review to swap its build: it is submitted anew and probably loses its place in Apple's queue. Send the change as the next version once the waiting one is approved. Build the archive in a fresh output directory and open it in Xcode Organizer.
 
 ```sh
 bash packaging/build-mac-store.sh dist/mac-app-store/upload --archive
