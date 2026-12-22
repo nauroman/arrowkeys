@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'macos/**'
+      - 'assets/**'
       - 'packaging/build-mac-store.sh'
       - 'packaging/mac-app-store/**'
       - 'tests/macos-store/**'

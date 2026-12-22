@@ -58,6 +58,19 @@ static void configureLoginDefault(NSUserDefaults *defaults, SMAppServiceStatus s
         [defaults setBool:YES forKey:loginSetupKey];
 }
 
+// Why Caps Lock goes back to normal for now, or nil. Its assignment covers the whole Mac, so it
+// would follow a fast user switch into the other user's session. And while a password field has
+// the keyboard, macOS hides keys from event taps: Caps Lock + J would type an Option character.
+static NSString *pauseReason(BOOL onConsole, BOOL secureInput) {
+    if (!onConsole) return @"Paused while another user is active";
+    return secureInput ? @"Paused during secure keyboard entry" : nil;
+}
+
+static BOOL sessionOnConsole(void) {
+    NSDictionary *session = CFBridgingRelease(CGSessionCopyCurrentDictionary());
+    return !session || [session[(__bridge NSString *)kCGSessionOnConsoleKey] boolValue];
+}
+
 static CGEventRef translate(CGEventTapProxy proxy, CGEventType type, CGEventRef event, void *context) {
     if (type == kCGEventTapDisabledByTimeout || type == kCGEventTapDisabledByUserInput) {
         memset(held, 0, sizeof(held));
@@ -109,6 +122,7 @@ static BOOL isAdHocSigned(void) {
 @property(copy) NSString *build;
 @property BOOL adHoc;
 @property BOOL staleEntryCleared;
+@property NSInteger quickChecks;
 @end
 @implementation Controller
 - (void)disconnect {
@@ -149,9 +163,38 @@ static BOOL isAdHocSigned(void) {
         self.status.title = @"Keyboard connection unavailable — retrying";
         return;
     }
-    BOOL configured = [self.keyboards refresh];
-    if (!configured) [self.keyboards restore];
-    self.status.title = configured ? @"Navigation active" : @"Could not configure a keyboard";
+    NSString *paused = pauseReason(sessionOnConsole(), IsSecureEventInputEnabled());
+    if (paused) {
+        memset(held, 0, sizeof(held));
+        [self.keyboards restore];
+        self.status.title = paused;
+        [self resumeAfterSecureInput];
+        return;
+    }
+    self.quickChecks = 240;
+    if ([self.keyboards refresh]) {
+        self.status.title = self.keyboards.status;
+        if (self.keyboards.changedKeyboards) self.status.action = @selector(reclaimCapsLock:);
+        return;
+    }
+    self.status.title = self.keyboards.connectedKeyboards ? @"Could not configure a keyboard" : @"Waiting for a keyboard";
+    [self.keyboards restore];
+}
+// macOS doesn't announce the end of secure entry. Look often for its first minute, so navigation is
+// back right after a password. An app that keeps it on longer waits for the regular check.
+- (void)resumeAfterSecureInput {
+    SEL again = @selector(resumeAfterSecureInput);
+    [NSObject cancelPreviousPerformRequestsWithTarget:self selector:again object:nil];
+    if (!sessionOnConsole()) return;
+    if (!IsSecureEventInputEnabled()) [self connect];
+    else if (self.quickChecks > 0) {
+        self.quickChecks--;
+        [self performSelector:again withObject:nil afterDelay:0.25];
+    }
+}
+- (void)reclaimCapsLock:(id)sender {
+    [self.keyboards reclaim];
+    [self connect];
 }
 - (void)applicationWillTerminate:(NSNotification *)notification {
     if (self.bundleWatcher) dispatch_source_cancel(self.bundleWatcher);
@@ -288,6 +331,10 @@ static BOOL isAdHocSigned(void) {
         name:NSApplicationDidBecomeActiveNotification object:nil];
     [NSWorkspace.sharedWorkspace.notificationCenter addObserver:self selector:@selector(accessMayHaveChanged:)
         name:NSWorkspaceDidActivateApplicationNotification object:nil];
+    // Fast user switching: hand Caps Lock back, or take it again.
+    for (NSNotificationName change in @[NSWorkspaceSessionDidResignActiveNotification, NSWorkspaceSessionDidBecomeActiveNotification])
+        [NSWorkspace.sharedWorkspace.notificationCenter addObserver:self selector:@selector(accessMayHaveChanged:)
+            name:change object:nil];
     // Right after login or installation, macOS can take a moment to confirm existing access.
     [self performSelector:@selector(offerSetupIfNeeded) withObject:nil afterDelay:3];
 }
