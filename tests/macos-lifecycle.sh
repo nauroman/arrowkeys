@@ -62,6 +62,11 @@ for cycle in 1 2; do
   # Only the package starts the app. Require the signed-in user to own it.
   console_uid=$(/usr/bin/stat -f '%u' /dev/console)
   test "$console_uid" -ne 0
+  # Sparkle updates without a password only an app that its user can replace: they own all of it
+  # and can write to Applications. Nobody else may change it.
+  test -z "$(find "$app" ! -user "$console_uid" -print -quit)"
+  test -z "$(find "$app" ! -type l \( -perm -g+w -o -perm -o+w \) -print -quit)"
+  sudo -u "#$console_uid" test -w "$app" -a -w /Applications
   for ((i=0; i<50; i++)); do
     pid=$(pgrep -u "$console_uid" -x ArrowKeys || true)
     [[ -n "$pid" ]] && break
