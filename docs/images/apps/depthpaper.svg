@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 466 466" role="img" aria-labelledby="depthpaper-title">
+  <title id="depthpaper-title">DepthPaper</title>
+  <g id="depthpaper-keycap">
+    <path id="depthpaper-edge" fill="#075E55" d="M0 350H466V413C466 443 444 466 413 466H53C22 466 0 443 0 413Z"/>
+    <path id="depthpaper-face" fill="#0E9384" d="M60 0H406C440 0 466 26 466 60V381C466 412 445 434 414 434H52C21 434 0 412 0 381V60C0 26 26 0 60 0Z"/>
+  </g>
+  <g id="depthpaper-picture">
+    <path id="depthpaper-frame" fill="#FCF8F0" fill-rule="evenodd" d="M96 66H370Q390 66 390 86V290Q390 310 370 310H96Q76 310 76 290V86Q76 66 96 66ZM112 102V274H354V102Z"/>
+    <circle id="depthpaper-sun" cx="166" cy="152" r="25" fill="#FCF8F0"/>
+    <path id="depthpaper-gap" fill="#0E9384" d="M92 398L186 246Q196 232 208 246L222 264L268 184Q280 164 292 184L420 398Z"/>
+    <path id="depthpaper-peak" fill="#FCF8F0" d="M126 372Q114 372 121 361L189 264Q198 252 207 264L228 294L269 208Q280 188 291 208L388 361Q395 372 383 372Z"/>
+  </g>
+</svg>
